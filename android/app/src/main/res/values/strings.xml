@@ -45,6 +45,18 @@
     <string name="menu_swap">Intercambiar ojos</string>
     <string name="menu_settings">Ajustes</string>
     <string name="menu_exit">Salir</string>
+    <string name="menu_hotkeys">Atajos del mando</string>
+    <string name="hotkeys_title">Atajos del mando (mantén Select)</string>
+    <string name="hotkeys_full">Select + L1 / R1: separación − / +
+Select + L2 / R2: convergencia − / +
+Select + □: intercambiar ojos
+Select + △: modo 2D → Lado a lado → Lado a lado 3D
+Select + ↑ / ↓: guardar / cargar estado
+Select + Start, o Atrás: este menú
+
+Select solo (pulsar y soltar) llega al juego como Select normal.
+El mando a distancia de la TV solo controla los menús.</string>
+    <string name="hotkeys_hint">Select + Start: menú y atajos</string>
     <string name="hotkeys_help">Mantén Select y pulsa:\nL1/R1 separación · L2/R2 convergencia · □ intercambiar ojos\n△ modo 2D / SBS / 3D · ↑ guardar · ↓ cargar · Start menú</string>
     <string-array name="pause_menu">
         <item>Continuar</item>
@@ -55,6 +67,7 @@
         <item>Ajustes</item>
         <item>Patrón de calibración 3D</item>
         <item>Salir del juego</item>
+        <item>Atajos del mando</item>
     </string-array>
     <string-array name="output_mode_names">
         <item>2D</item>

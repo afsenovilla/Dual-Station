@@ -14,6 +14,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 ## [Sin publicar]
 
 ### Añadido
+- Los atajos del mando se ven en la app: entrada «Atajos del mando» en el menú de pausa y recordatorio
+  «Select + Start: menú y atajos» al empezar.
 - **Carpeta de BIOS**: se elige una carpeta y se usa automáticamente la BIOS de la región de cada juego
   (detección por firma del núcleo). Las BIOS nuevas de la carpeta se recogen al abrir la app.
 - Informe de cierres: las excepciones Java se guardan en `Android/data/com.dualstation/files/crash.txt`

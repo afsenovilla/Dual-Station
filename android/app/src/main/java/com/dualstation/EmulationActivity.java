@@ -149,6 +149,8 @@ public final class EmulationActivity extends Activity implements OutputControlle
     @Override public void onTargetChanged(boolean external, Display display) {
         String name = display != null ? display.getName() : "?";
         osd(external ? getString(R.string.output_external, name) : getString(R.string.output_internal));
+        // Short reminder where the hotkeys are (also on the TV, which has no other place showing them).
+        handler.postDelayed(() -> osd(getString(R.string.hotkeys_hint)), 2800);
     }
 
     private void refreshOutputConfig() {
@@ -332,11 +334,11 @@ public final class EmulationActivity extends Activity implements OutputControlle
         updateSuppression();
         if (running) NativeLib.setPaused(true);
         String[] items = running ? getResources().getStringArray(R.array.pause_menu)
-                : new String[]{getString(R.string.menu_swap), getString(R.string.menu_settings), getString(R.string.menu_exit)};
+                : new String[]{getString(R.string.menu_swap), getString(R.string.menu_settings), getString(R.string.menu_hotkeys), getString(R.string.menu_exit)};
         new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setItems(items, (d, which) -> {
-                    if (!running) which = new int[]{4, 5, 7}[which];
+                    if (!running) which = new int[]{4, 5, 8, 7}[which];
                     switch (which) {
                         case 0: break; // continue
                         case 1: saveState(); break;
@@ -346,6 +348,16 @@ public final class EmulationActivity extends Activity implements OutputControlle
                         case 5: startActivity(new Intent(this, SettingsActivity.class)); break;
                         case 6: startActivity(new Intent(this, EmulationActivity.class).putExtra(EXTRA_CALIBRATION, true)); break;
                         case 7: finish(); break;
+                        case 8:
+                            // Posted so the menu's own dismiss (which unpauses) runs first.
+                            handler.post(() -> {
+                                if (running) NativeLib.setPaused(true);
+                                new AlertDialog.Builder(this).setTitle(R.string.hotkeys_title)
+                                        .setMessage(R.string.hotkeys_full).setPositiveButton(android.R.string.ok, null)
+                                        .setOnDismissListener(x -> { if (running) NativeLib.setPaused(false); })
+                                        .show();
+                            });
+                            break;
                     }
                 })
                 .setOnDismissListener(d -> {
