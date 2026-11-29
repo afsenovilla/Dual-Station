@@ -16,6 +16,7 @@
 #include "glad.h"
 #include "gpu_hw.h"
 #include "gpu_hw_shadergen.h"
+#include "stereo.h"
 #include "texture_replacements.h"
 #include <array>
 #include <memory>
@@ -254,4 +255,37 @@ private:
 
   GL::Texture m_downsample_texture;
   GL::Program m_downsample_program;
+
+  // ---- Dual-Station stereo: right-eye copies of the per-eye resources.
+  // SwapEye() exchanges them with the members above, so every existing code
+  // path transparently renders into whichever eye is current.
+  struct EyeResources
+  {
+    GL::Texture vram;
+    GL::Texture depth;
+    GL::Texture read;
+    GL::Texture display;
+    GLuint fbo = 0;
+  };
+  struct EyeStateSnapshot
+  {
+    Common::Rectangle<uint32_t> dirty_rect;
+    int32_t current_depth;
+    float last_depth_z;
+  };
+  EyeResources m_eye_r;
+  bool m_in_eye_pass = false;
+  float m_stereo_eye = 0.0f; // -1 left, +1 right, 0 mono
+  GLuint m_stereo_uniform_prog = 0;
+  GLint m_stereo_uniform_loc = -1;
+
+  bool CreateFramebufferForCurrentEye();
+  void SwapEye();
+  bool StereoDispatch() const { return g_stereo.enabled && !m_in_eye_pass && m_eye_r.fbo != 0; }
+  template<typename F> void RunBothEyes(const F& f);
+  void UpdateDisplayForCurrentEye();
+  void SetStereoUniform(const GL::Program* prog);
+
+protected:
+  void OnStereoDepthArrived() override;
 };

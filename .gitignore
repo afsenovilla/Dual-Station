@@ -1,0 +1,15 @@
+android/.gradle/
+android/build/
+android/app/build/
+android/app/.cxx/
+android/local.properties
+*.iml
+.idea/
+build-core/
+# never commit BIOS images or games
+*.bin
+*.cue
+*.chd
+*.pbp
+*.iso
+!core/**

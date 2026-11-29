@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dual-Station</string>
+    <string name="pick_folder">Carpeta de juegos</string>
+    <string name="import_bios">Importar BIOS</string>
+    <string name="calibration">Patrón 3D</string>
+    <string name="empty_library">Elige la carpeta donde tienes tus juegos (.cue/.bin, .chd, .pbp, .iso). Importa también la BIOS (scph5501.bin, scph5502.bin, scph5500.bin…); sin ella se usa OpenBIOS, menos compatible.</string>
+    <string name="library_info">%1$d juegos · %2$d archivos de BIOS</string>
+    <string name="bios_imported">%1$d archivos de BIOS importados</string>
+    <string name="load_failed">No se pudo cargar el juego (¿falta la BIOS o el formato no es compatible?)</string>
+    <string name="output_external">Salida por pantalla externa: %1$s</string>
+    <string name="output_internal">Salida por la pantalla del dispositivo</string>
+    <string name="separation">Separación</string>
+    <string name="intensity">Intensidad</string>
+    <string name="convergence">Convergencia</string>
+    <string name="eyes_swapped">Ojos intercambiados</string>
+    <string name="eyes_normal">Ojos normales</string>
+    <string name="state_saved">Estado guardado</string>
+    <string name="state_loaded">Estado cargado</string>
+    <string name="state_missing">No hay estado guardado</string>
+    <string name="menu_swap">Intercambiar ojos</string>
+    <string name="menu_settings">Ajustes</string>
+    <string name="menu_exit">Salir</string>
+    <string name="hotkeys_help">Mantén Select y pulsa:\nL1/R1 separación · L2/R2 convergencia · □ intercambiar ojos\n△ modo 2D / SBS / 3D · ↑ guardar · ↓ cargar · Start menú</string>
+    <string-array name="pause_menu">
+        <item>Continuar</item>
+        <item>Guardar estado</item>
+        <item>Cargar estado</item>
+        <item>Reiniciar</item>
+        <item>Intercambiar ojos</item>
+        <item>Ajustes</item>
+        <item>Patrón de calibración 3D</item>
+        <item>Salir del juego</item>
+    </string-array>
+    <string-array name="output_mode_names">
+        <item>2D</item>
+        <item>Lado a lado (mismo fotograma)</item>
+        <item>Lado a lado 3D</item>
+    </string-array>
+    <string-array name="output_mode_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="scale_names">
+        <item>1x (nativa)</item>
+        <item>2x</item>
+        <item>3x (recomendado)</item>
+        <item>4x</item>
+        <item>5x (1080p completo)</item>
+    </string-array>
+    <string-array name="scale_values">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+</resources>

@@ -38,6 +38,7 @@ public:
   // never-touched matrix slot (program id 0) from one that has
   // already been compiled and is ready for Bind().
   bool IsValid() const { return m_program_id != 0; }
+  GLuint GetProgramID() const { return m_program_id; }
 
   void Destroy();
 

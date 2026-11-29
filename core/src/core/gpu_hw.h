@@ -55,6 +55,7 @@ protected:
     uint16_t u; // 16-bit texcoords are needed for 256 extent rectangles
     uint16_t v;
     uint32_t uv_limits;
+    float sd; // Dual-Station: stereo depth (PGXP W), 0 = unknown -> screen plane
 
     ALWAYS_INLINE void Set(float x_, float y_, float z_, float w_, uint32_t color_, uint32_t texpage_, uint16_t packed_texcoord,
                            uint32_t uv_limits_)
@@ -63,6 +64,7 @@ protected:
       y         = y_;
       z         = z_;
       w         = w_;
+      sd        = 0.0f;
       color     = color_;
       texpage   = texpage_;
       u         = packed_texcoord & 0xFF;
@@ -77,6 +79,7 @@ protected:
       y = y_;
       z = z_;
       w = w_;
+      sd = 0.0f;
       color = color_;
       texpage = texpage_;
       u = u_;
@@ -307,6 +310,10 @@ protected:
   virtual void UnmapBatchVertexPointer(uint32_t used_vertices) = 0;
   virtual void UploadUniformBuffer(const void* uniforms, uint32_t uniforms_size) = 0;
   virtual void DrawBatchVertices(BatchRenderMode render_mode, uint32_t base_vertex, uint32_t num_vertices) = 0;
+  // Dual-Station: called (after FlushRender) when the first polygon with stereo depth arrives while the right eye is stale.
+  virtual void OnStereoDepthArrived() {}
+  bool m_stereo_right_stale = true;
+  bool m_stereo_frame_had_depth = false;
 
   uint32_t CalculateResolutionScale() const;
   GPUDownsampleMode GetDownsampleMode(uint32_t resolution_scale) const;

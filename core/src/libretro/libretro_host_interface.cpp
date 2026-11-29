@@ -1,3 +1,4 @@
+#include "core/stereo.h"
 #include "core/host_interface.h"
 #include "common/byte_stream.h"
 #include "common/cd_image.h"
@@ -87,6 +88,16 @@ std::optional<uint32_t> FindDiskImage(const HostInterface::DiskControlInfo& info
 #include "core/gpu_hw_d3d12.h"
 #endif
 #endif
+
+// Dual-Station: direct stereo control for the Android frontend (hot-adjustable, no core option round trip).
+RETRO_API void dualstation_set_stereo(int enabled, int swap_eyes, float separation, float intensity, float convergence)
+{
+  g_stereo.enabled = (enabled != 0);
+  g_stereo.swap_eyes = (swap_eyes != 0);
+  g_stereo.separation = separation;
+  g_stereo.intensity = intensity;
+  g_stereo.convergence = convergence;
+}
 
 RETRO_API unsigned retro_api_version(void)
 {
@@ -696,7 +707,7 @@ void HostInterface::GetSystemAVInfo(struct retro_system_av_info* info, bool use_
   info->geometry.base_width = (m_display ? m_display->GetDisplayWidth() : GPU_MAX_DISPLAY_WIDTH) * base_scale;
   info->geometry.base_height = (m_display ? m_display->GetDisplayHeight() : GPU_MAX_DISPLAY_HEIGHT) * base_scale;
   info->geometry.aspect_ratio = (m_display ? m_display->GetDisplayAspectRatio() : (g_gpu ? g_gpu->GetDisplayAspectRatio() : g_settings.GetDisplayAspectRatioValue()));
-  info->geometry.max_width = VRAM_WIDTH * max_scale;
+  info->geometry.max_width = VRAM_WIDTH * max_scale * 2; // Dual-Station: room for [L|R]
   info->geometry.max_height = VRAM_HEIGHT * max_scale;
 
   info->timing.fps = (System::IsValid()) ? System::GetVerticalFrequency() : 60.0;

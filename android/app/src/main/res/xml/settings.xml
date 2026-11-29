@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory app:title="3D estereoscópico">
+        <ListPreference app:key="output_mode" app:title="Modo de salida" app:defaultValue="2"
+            app:entries="@array/output_mode_names" app:entryValues="@array/output_mode_values"
+            app:useSimpleSummaryProvider="true"/>
+        <SeekBarPreference app:key="separation_x100" app:title="Separación (centésimas de píxel PSX por ojo)"
+            app:min="0" android:max="800" app:defaultValue="150" app:showSeekBarValue="true"
+           />
+        <SeekBarPreference app:key="intensity_pct" app:title="Intensidad (%)"
+            app:min="0" android:max="300" app:defaultValue="100" app:showSeekBarValue="true"
+           />
+        <SeekBarPreference app:key="convergence" app:title="Convergencia (profundidad del plano de pantalla, unidades SZ del GTE)"
+            app:min="250" android:max="20000" app:defaultValue="3000" app:showSeekBarValue="true"
+           />
+        <SwitchPreferenceCompat app:key="swap_eyes" app:title="Intercambiar ojos" app:defaultValue="false"/>
+    </PreferenceCategory>
+    <PreferenceCategory app:title="Imagen">
+        <SwitchPreferenceCompat app:key="widescreen" app:title="Panorámico 16:9 (hack de pantalla ancha)" app:defaultValue="false"
+            app:summary="Se aplica al iniciar el juego"/>
+        <ListPreference app:key="resolution_scale" app:title="Resolución interna" app:defaultValue="3"
+            app:entries="@array/scale_names" app:entryValues="@array/scale_values" app:useSimpleSummaryProvider="true"/>
+        <SwitchPreferenceCompat app:key="pal_50hz" app:title="HDMI a 50 Hz para juegos PAL" app:defaultValue="true"/>
+    </PreferenceCategory>
+    <PreferenceCategory app:title="Sistema">
+        <SwitchPreferenceCompat app:key="fast_boot" app:title="Saltar la intro de la BIOS" app:defaultValue="false"/>
+    </PreferenceCategory>
+</PreferenceScreen>

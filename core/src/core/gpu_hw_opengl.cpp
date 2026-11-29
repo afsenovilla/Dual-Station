@@ -506,8 +506,13 @@ bool LibretroOpenGLHostDisplay::Render()
   const int32_t pos_x = offscreen ? 0 : (((static_cast<int32_t>(gun_x) + 0x7FFF) * display_width)  / 0xFFFF);
   const int32_t pos_y = offscreen ? 0 : (((static_cast<int32_t>(gun_y) + 0x7FFF) * display_height) / 0xFFFF);
 
+  // Dual-Station: in stereo mode the frame is [left eye | right eye], each display_width wide.
+  // The frontend then squeezes each half into 960x1080 with the correct pillarbox.
+  const bool stereo = g_stereo.enabled;
+  const uint32_t out_width = stereo ? display_width * 2u : display_width;
+
   glEnable(GL_SCISSOR_TEST);
-  glScissor(0, 0, display_width, display_height);
+  glScissor(0, 0, out_width, display_height);
   glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
   glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
   glClear(GL_COLOR_BUFFER_BIT);
@@ -515,9 +520,18 @@ bool LibretroOpenGLHostDisplay::Render()
 
   {
     const auto [left, top, width, height] = CalculateDrawRect(display_width, display_height, 0, false);
-    RenderDisplay(left, top, width, height, m_display_texture_handle, m_display_texture_width, m_display_texture_height,
+    void* right_handle = m_stereo_right_handle ? m_stereo_right_handle : m_display_texture_handle;
+    void* first = (stereo && g_stereo.swap_eyes) ? right_handle : m_display_texture_handle;
+    RenderDisplay(left, top, width, height, first, m_display_texture_width, m_display_texture_height,
                   m_display_texture_view_x, m_display_texture_view_y, m_display_texture_view_width,
                   m_display_texture_view_height);
+    if (stereo)
+    {
+      void* second = g_stereo.swap_eyes ? m_display_texture_handle : right_handle;
+      RenderDisplay(left + static_cast<int32_t>(display_width), top, width, height, second, m_display_texture_width,
+                    m_display_texture_height, m_display_texture_view_x, m_display_texture_view_y,
+                    m_display_texture_view_width, m_display_texture_view_height);
+    }
   }
 
   if (g_settings.controller_show_crosshair && HasSoftwareCursor() && (pos_x > 0 || pos_y > 0))
@@ -535,7 +549,7 @@ bool LibretroOpenGLHostDisplay::Render()
     RenderSoftwareCursor(out_left, display_height - out_top - out_height, out_width, out_height, m_cursor_texture.get());
   }
 
-  g_retro_video_refresh_callback(RETRO_HW_FRAME_BUFFER_VALID, display_width, display_height, 0);
+  g_retro_video_refresh_callback(RETRO_HW_FRAME_BUFFER_VALID, out_width, display_height, 0);
 
   GL::Program::ResetLastProgram();
   return true;
@@ -571,6 +585,8 @@ GPU_HW_OpenGL::~GPU_HW_OpenGL()
   // Destroy objects which don't have destructors to clean them up
   if (m_vram_fbo_id != 0)
     glDeleteFramebuffers(1, &m_vram_fbo_id);
+  if (m_eye_r.fbo != 0)
+    glDeleteFramebuffers(1, &m_eye_r.fbo);
   if (m_vao_id != 0)
     glDeleteVertexArrays(1, &m_vao_id);
   if (m_attributeless_vao_id != 0)
@@ -654,6 +670,7 @@ void GPU_HW_OpenGL::Reset(bool clear_vram)
 
   if (clear_vram)
     ClearFramebuffer();
+  m_stereo_right_stale = true;
 }
 
 bool GPU_HW_OpenGL::DoState(StateWrapper& sw, HostDisplayTexture** host_texture, bool update_display)
@@ -695,6 +712,8 @@ bool GPU_HW_OpenGL::DoState(StateWrapper& sw, HostDisplayTexture** host_texture,
     }
   }
 
+  // Dual-Station: savestates only hold the left eye; the right one is re-synced on the next depth polygon.
+  m_stereo_right_stale = true;
   return GPU_HW::DoState(sw, host_texture, update_display);
 }
 
@@ -1043,6 +1062,25 @@ void GPU_HW_OpenGL::SetCapabilities()
 
 bool GPU_HW_OpenGL::CreateFramebuffer()
 {
+  // Dual-Station: build the left-eye (primary) resources, then the right-eye copies.
+  if (!CreateFramebufferForCurrentEye())
+    return false;
+  SwapEye();
+  const bool ok = CreateFramebufferForCurrentEye();
+  SwapEye();
+  m_stereo_right_stale = true;
+  if (!ok)
+  {
+    Log_ErrorPrintf("Dual-Station: could not create right-eye VRAM, stereo disabled");
+    if (m_eye_r.fbo != 0)
+      glDeleteFramebuffers(1, &m_eye_r.fbo);
+    m_eye_r = EyeResources();
+  }
+  return true;
+}
+
+bool GPU_HW_OpenGL::CreateFramebufferForCurrentEye()
+{
   // scale vram size to internal resolution
   const uint32_t texture_width = VRAM_WIDTH * m_resolution_scale;
   const uint32_t texture_height = VRAM_HEIGHT * m_resolution_scale;
@@ -1099,6 +1137,12 @@ bool GPU_HW_OpenGL::CreateFramebuffer()
 
 void GPU_HW_OpenGL::ClearFramebuffer()
 {
+  if (StereoDispatch())
+  {
+    RunBothEyes([&]() { ClearFramebuffer(); });
+    return;
+  }
+
   const float depth_clear_value = m_pgxp_depth_buffer ? 1.0f : 0.0f;
 
   glDisable(GL_SCISSOR_TEST);
@@ -1133,6 +1177,9 @@ bool GPU_HW_OpenGL::CreateVertexBuffer()
                          reinterpret_cast<void*>(offsetof(BatchVertex, texpage)));
   glVertexAttribPointer(4, 4, GL_UNSIGNED_BYTE, true, sizeof(BatchVertex),
                         reinterpret_cast<void*>(offsetof(BatchVertex, uv_limits)));
+  // Dual-Station: per-vertex stereo depth.
+  glEnableVertexAttribArray(5);
+  glVertexAttribPointer(5, 1, GL_FLOAT, false, sizeof(BatchVertex), reinterpret_cast<void*>(offsetof(BatchVertex, sd)));
   glBindVertexArray(0);
 
   glGenVertexArrays(1, &m_attributeless_vao_id);
@@ -1557,6 +1604,7 @@ const GL::Program* GPU_HW_OpenGL::GetBatchProgram(GPUTextureFilter filter, uint8
     {
       prog.BindAttribute(0, "a_pos");
       prog.BindAttribute(1, "a_col0");
+      prog.BindAttribute(5, "a_stereo_depth");
       if (textured)
       {
         prog.BindAttribute(2, "a_texcoord");
@@ -1604,6 +1652,12 @@ const GL::Program* GPU_HW_OpenGL::GetBatchProgram(GPUTextureFilter filter, uint8
 
 void GPU_HW_OpenGL::DrawBatchVertices(BatchRenderMode render_mode, uint32_t base_vertex, uint32_t num_vertices)
 {
+  if (StereoDispatch())
+  {
+    RunBothEyes([&]() { DrawBatchVertices(render_mode, base_vertex, num_vertices); });
+    return;
+  }
+
   // Fetch the batch program via the lazy helper. In 'Enabled'
   // precompile mode every slot was filled at CompilePrograms time
   // so this is a fast IsValid() check + array index. In 'Lazy' /
@@ -1622,6 +1676,7 @@ void GPU_HW_OpenGL::DrawBatchVertices(BatchRenderMode render_mode, uint32_t base
   if (!prog)
     return;
   prog->Bind();
+  SetStereoUniform(prog);
 
   if (m_current_transparency_mode != m_batch.transparency_mode || m_current_render_mode != render_mode)
   {
@@ -1730,6 +1785,12 @@ void GPU_HW_OpenGL::UploadUniformBuffer(const void* data, uint32_t data_size)
 
 void GPU_HW_OpenGL::ClearDisplay()
 {
+  if (StereoDispatch())
+  {
+    RunBothEyes([&]() { ClearDisplay(); });
+    return;
+  }
+
   GPU_HW::ClearDisplay();
 
   m_host_display->ClearDisplayTexture();
@@ -1745,6 +1806,37 @@ void GPU_HW_OpenGL::ClearDisplay()
 void GPU_HW_OpenGL::UpdateDisplay()
 {
   GPU_HW::UpdateDisplay();
+  UpdateDisplayForCurrentEye();
+
+  if (!g_stereo.enabled || m_eye_r.fbo == 0)
+  {
+    m_host_display->SetStereoRightHandle(nullptr);
+    return;
+  }
+
+  void* left = const_cast<void*>(m_host_display->GetDisplayTextureHandle());
+  void* right = left;
+  if (!m_stereo_right_stale && left)
+  {
+    m_in_eye_pass = true;
+    SwapEye();
+    UpdateDisplayForCurrentEye();
+    right = const_cast<void*>(m_host_display->GetDisplayTextureHandle());
+    SwapEye();
+    m_in_eye_pass = false;
+    m_host_display->OverrideDisplayTextureHandle(left);
+    RestoreGraphicsAPIState();
+  }
+  m_host_display->SetStereoRightHandle(right);
+
+  // A frame with no depth at all (menus, 2D screens, FMV): stop rendering the right eye until depth reappears.
+  if (!m_stereo_frame_had_depth)
+    m_stereo_right_stale = true;
+  m_stereo_frame_had_depth = false;
+}
+
+void GPU_HW_OpenGL::UpdateDisplayForCurrentEye()
+{
 
     m_host_display->SetDisplayParameters(m_crtc_state.display_width, m_crtc_state.display_height,
                                          m_crtc_state.display_origin_left, m_crtc_state.display_origin_top,
@@ -1887,6 +1979,12 @@ void GPU_HW_OpenGL::ReadVRAM(uint32_t x, uint32_t y, uint32_t width, uint32_t he
 
 void GPU_HW_OpenGL::FillVRAM(uint32_t x, uint32_t y, uint32_t width, uint32_t height, uint32_t color)
 {
+  if (StereoDispatch())
+  {
+    RunBothEyes([&]() { FillVRAM(x, y, width, height, color); });
+    return;
+  }
+
   if (IsUsingSoftwareRendererForReadbacks())
     FillSoftwareRendererVRAM(x, y, width, height, color);
 
@@ -1926,6 +2024,12 @@ void GPU_HW_OpenGL::FillVRAM(uint32_t x, uint32_t y, uint32_t width, uint32_t he
 
 void GPU_HW_OpenGL::UpdateVRAM(uint32_t x, uint32_t y, uint32_t width, uint32_t height, const void* data, bool set_mask, bool check_mask)
 {
+  if (StereoDispatch())
+  {
+    RunBothEyes([&]() { UpdateVRAM(x, y, width, height, data, set_mask, check_mask); });
+    return;
+  }
+
   if (IsUsingSoftwareRendererForReadbacks())
     UpdateSoftwareRendererVRAM(x, y, width, height, data, set_mask, check_mask);
 
@@ -2045,6 +2149,12 @@ void GPU_HW_OpenGL::UpdateVRAM(uint32_t x, uint32_t y, uint32_t width, uint32_t 
 
 void GPU_HW_OpenGL::CopyVRAM(uint32_t src_x, uint32_t src_y, uint32_t dst_x, uint32_t dst_y, uint32_t width, uint32_t height)
 {
+  if (StereoDispatch())
+  {
+    RunBothEyes([&]() { CopyVRAM(src_x, src_y, dst_x, dst_y, width, height); });
+    return;
+  }
+
   if (IsUsingSoftwareRendererForReadbacks())
     CopySoftwareRendererVRAM(src_x, src_y, dst_x, dst_y, width, height);
 
@@ -2131,6 +2241,12 @@ void GPU_HW_OpenGL::CopyVRAM(uint32_t src_x, uint32_t src_y, uint32_t dst_x, uin
 
 void GPU_HW_OpenGL::UpdateVRAMReadTexture()
 {
+  if (StereoDispatch())
+  {
+    RunBothEyes([&]() { UpdateVRAMReadTexture(); });
+    return;
+  }
+
   const auto scaled_rect = m_vram_dirty_rect * m_resolution_scale;
   const uint32_t width = scaled_rect.GetWidth();
   const uint32_t height = scaled_rect.GetHeight();
@@ -2168,6 +2284,12 @@ void GPU_HW_OpenGL::UpdateVRAMReadTexture()
 
 void GPU_HW_OpenGL::UpdateDepthBufferFromMaskBit()
 {
+  if (StereoDispatch())
+  {
+    RunBothEyes([&]() { UpdateDepthBufferFromMaskBit(); });
+    return;
+  }
+
   if (m_pgxp_depth_buffer)
     return;
 
@@ -2190,6 +2312,12 @@ void GPU_HW_OpenGL::UpdateDepthBufferFromMaskBit()
 
 void GPU_HW_OpenGL::ClearDepthBuffer()
 {
+  if (StereoDispatch())
+  {
+    RunBothEyes([&]() { ClearDepthBuffer(); });
+    return;
+  }
+
   glDisable(GL_SCISSOR_TEST);
   IsGLES() ? glClearDepthf(1.0f) : glClearDepth(1.0f);
   glClear(GL_DEPTH_BUFFER_BIT);
@@ -2230,4 +2358,99 @@ void GPU_HW_OpenGL::DownsampleFramebufferBoxFilter(GL::Texture& source, uint32_t
 std::unique_ptr<GPU> GPU::CreateHardwareOpenGLRenderer()
 {
   return std::make_unique<GPU_HW_OpenGL>();
+}
+
+// ---------------------------------------------------------------------------
+// Dual-Station stereo helpers
+// ---------------------------------------------------------------------------
+
+void GPU_HW_OpenGL::SwapEye()
+{
+  std::swap(m_vram_texture, m_eye_r.vram);
+  std::swap(m_vram_depth_texture, m_eye_r.depth);
+  std::swap(m_vram_read_texture, m_eye_r.read);
+  std::swap(m_display_texture, m_eye_r.display);
+  std::swap(m_vram_fbo_id, m_eye_r.fbo);
+  if (m_vram_fbo_id != 0)
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, m_vram_fbo_id);
+  if (m_vram_read_texture.GetGLId() != 0)
+  {
+    glActiveTexture(GL_TEXTURE0);
+    m_vram_read_texture.Bind();
+  }
+}
+
+template<typename F>
+void GPU_HW_OpenGL::RunBothEyes(const F& f)
+{
+  m_in_eye_pass = true;
+  if (m_stereo_right_stale)
+  {
+    // Right eye not in use: only the left VRAM is maintained (and shown to both eyes).
+    m_stereo_eye = 0.0f;
+    f();
+    m_in_eye_pass = false;
+    return;
+  }
+
+  // Both passes must start from the same CPU-side state, since some of the
+  // wrapped functions update it (dirty rect, depth counter, ...).
+  const EyeStateSnapshot before{m_vram_dirty_rect, m_current_depth, m_last_depth_z};
+
+  m_stereo_eye = -1.0f; // left eye first; eye swapping happens at composition time
+  f();
+  const EyeStateSnapshot after{m_vram_dirty_rect, m_current_depth, m_last_depth_z};
+
+  m_vram_dirty_rect = before.dirty_rect;
+  m_current_depth = before.current_depth;
+  m_last_depth_z = before.last_depth_z;
+  SwapEye();
+  m_stereo_eye = -m_stereo_eye;
+  f();
+  SwapEye();
+
+  m_vram_dirty_rect = after.dirty_rect;
+  m_current_depth = after.current_depth;
+  m_last_depth_z = after.last_depth_z;
+  m_stereo_eye = 0.0f;
+  m_in_eye_pass = false;
+}
+
+void GPU_HW_OpenGL::SetStereoUniform(const GL::Program* prog)
+{
+  const GLuint id = prog->GetProgramID();
+  if (id != m_stereo_uniform_prog)
+  {
+    m_stereo_uniform_prog = id;
+    m_stereo_uniform_loc = glGetUniformLocation(id, "u_stereo");
+  }
+  if (m_stereo_uniform_loc < 0)
+    return;
+
+  // x: signed max shift in native pixels, y: convergence as PGXP W (SZ / 32768), z/w: clamp of (1 - conv / w).
+  const float shift = m_stereo_eye * g_stereo.separation * g_stereo.intensity;
+  glUniform4f(m_stereo_uniform_loc, shift, std::max(g_stereo.convergence, 1.0f) / 32768.0f, STEREO_MIN_FACTOR,
+              STEREO_MAX_FACTOR);
+}
+
+void GPU_HW_OpenGL::OnStereoDepthArrived()
+{
+  if (m_eye_r.fbo == 0)
+    return;
+
+  // Everything rendered since the right eye went stale had zero disparity,
+  // so the left VRAM is exactly what the right one should contain.
+  const GLint w = static_cast<GLint>(m_vram_texture.GetWidth());
+  const GLint h = static_cast<GLint>(m_vram_texture.GetHeight());
+  glDisable(GL_SCISSOR_TEST);
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, m_vram_fbo_id);
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, m_eye_r.fbo);
+  glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+  m_vram_read_texture.BindFramebuffer(GL_READ_FRAMEBUFFER);
+  m_eye_r.read.BindFramebuffer(GL_DRAW_FRAMEBUFFER);
+  glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, m_vram_fbo_id);
+  glEnable(GL_SCISSOR_TEST);
+  SetScissorFromDrawingArea();
 }

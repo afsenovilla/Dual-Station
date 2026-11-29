@@ -177,6 +177,17 @@ std::string GPU_HW_ShaderGen::GenerateBatchVertexShader(bool textured)
 #endif
 )";
 
+  // Dual-Station: per-vertex stereo depth + eye shift uniform (OpenGL / GLES only).
+  if (m_glsl && !IsVulkan())
+  {
+    if (m_use_glsl_binding_layout)
+      ss << "layout(location = 5) in float a_stereo_depth;\n";
+    else
+      ss << "in float a_stereo_depth;\n";
+    ss << "uniform vec4 u_stereo;\n";
+    ss << "#define DUAL_STATION_STEREO 1\n";
+  }
+
   if (textured)
   {
     // a_uv_limits / v_uv_limits emitted unconditionally now. The
@@ -208,6 +219,15 @@ std::string GPU_HW_ShaderGen::GenerateBatchVertexShader(bool textured)
 
 #if API_OPENGL || API_OPENGL_ES
   pos_y += POS_EPSILON;
+#endif
+
+#ifdef DUAL_STATION_STEREO
+  // x_eye = x + eye * sep * k * (1 - conv / w); vertices without depth (a_stereo_depth == 0) stay on the screen plane.
+  if (a_stereo_depth > 0.0 && u_stereo.x != 0.0)
+  {
+    float factor = clamp(1.0 - (u_stereo.y / a_stereo_depth), u_stereo.z, u_stereo.w);
+    pos_x += (u_stereo.x * factor) / 512.0;
+  }
 #endif
 
   // PGXP-depth mode (u_pgxp_depth != 0) ignores mask Z and uses

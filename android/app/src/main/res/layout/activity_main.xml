@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp" android:background="#101014">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/app_name" android:textSize="28sp" android:textColor="#ffffff" android:textStyle="bold"/>
+    <TextView android:id="@+id/info" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#b0b0b8" android:paddingBottom="8dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/btn_folder" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/pick_folder"/>
+        <Button android:id="@+id/btn_bios" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/import_bios"/>
+        <Button android:id="@+id/btn_calibration" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/calibration"/>
+        <Button android:id="@+id/btn_settings" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/menu_settings"/>
+    </LinearLayout>
+    <TextView android:id="@+id/empty" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/empty_library" android:textColor="#b0b0b8" android:paddingTop="16dp"/>
+    <ListView android:id="@+id/games" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+</LinearLayout>

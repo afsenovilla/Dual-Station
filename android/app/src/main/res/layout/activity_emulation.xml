@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000">
+    <FrameLayout android:id="@+id/local_container" android:layout_width="match_parent" android:layout_height="match_parent"/>
+    <!-- Shown on the console screen while the game goes out through HDMI. -->
+    <LinearLayout android:id="@+id/external_panel" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center" android:visibility="gone" android:background="#000000">
+        <TextView android:id="@+id/external_info" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#808088" android:textSize="18sp" android:gravity="center"/>
+        <TextView android:id="@+id/status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#c0c0c8" android:textSize="16sp" android:paddingTop="16dp" android:gravity="center"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#505058" android:textSize="14sp" android:paddingTop="24dp" android:gravity="center"
+            android:text="@string/hotkeys_help"/>
+    </LinearLayout>
+</FrameLayout>

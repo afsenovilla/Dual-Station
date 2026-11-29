@@ -1,0 +1,153 @@
+# Dual-Station
+
+Emulador de PlayStation para Android que saca los juegos en **3D estereoscópico real** en formato
+**Half Side-by-Side (HSBS) a 1920×1080**, pensado para una tele 3D activa (probado como objetivo:
+Samsung UE48H6200 + gafas SSG-5100GB) conectada por HDMI a un **AYN Thor**.
+
+- Una sola pantalla de salida: lo que se ve es lo que sale por HDMI. Si hay pantalla externa, el juego va
+  por ella (`Presentation`/`DisplayManager`) y la pantalla de la consola queda para el menú y el estado.
+  Si no la hay, el juego sale por la pantalla del dispositivo.
+- La profundidad se recupera con **PGXP**: cada vértice proyectado por el GTE conserva su Z, y cada ojo
+  se dibuja con un desplazamiento horizontal según esa profundidad. HUD, menús, sprites y FMV quedan en el
+  plano de la pantalla (disparidad 0, idénticos en ambos ojos).
+
+Detalles técnicos en [docs/STEREO.md](docs/STEREO.md).
+
+## Estado
+
+| Hito | Estado |
+|---|---|
+| 1. Compila y arranca un juego (mono) | Código listo, el APK se compila en CI (GitHub Actions). **Falta probarlo en el Thor.** |
+| 2. Salida a pantalla externa a 1080p | Hecho: Presentation + modo de pantalla 1920×1080 (60 Hz, o 50 Hz para PAL) |
+| 3. SBS con el mismo fotograma en ambos ojos | Hecho: modo "Lado a lado (mismo fotograma)" |
+| 4. Patrón de calibración | Hecho: menú principal → "Patrón 3D" |
+| 5. Estéreo real con la profundidad de PGXP | Hecho en el renderizador OpenGL ES. Faltan pruebas con juegos reales |
+| 6. Ajustes e interfaz | Ajustes 3D, atajos de mando, estados, tarjetas de memoria |
+
+No hay ningún entorno con GPU Android en el que yo pueda ejecutarlo, así que **todo lo que hay en pantalla
+está por verificar en tu hardware**. Ver "Primera prueba" más abajo.
+
+## Base: SwanStation (GPL-3.0)
+
+`core/` es [SwanStation](https://github.com/libretro/swanstation) (commit `631f0fb`), un fork GPL-3.0 de
+DuckStation anterior a su cambio de licencia, con parches marcados con `Dual-Station` en el código.
+
+Por qué esta base:
+- **DuckStation no**: desde 2024 su licencia es CC BY-NC-ND y no permite distribuir forks.
+- SwanStation tiene el renderizador por hardware OpenGL ES 3 y el PGXP más maduros de las opciones GPL, y ya
+  compila para Android arm64 (es un core de libretro que RetroArch distribuye para Android).
+- Beetle PSX HW también tiene PGXP, pero su renderizador GL es más antiguo y el de Vulkan es mucho más
+  complejo de duplicar por ojo. PCSX-Redux no tiene una ruta madura a Android.
+- Es el camino con menos riesgo hasta el primer fotograma SBS: el core se usa tal cual a través de la API de
+  libretro, con un frontend Android propio y mínimo (`android/`), sin RetroArch.
+
+Todo el proyecto es GPL-3.0 (ver `LICENSE`).
+
+## Compilar
+
+El APK lo compila GitHub Actions en cada push (`.github/workflows/build.yml`) y lo deja como artefacto
+`dual-station-apk` en la pestaña *Actions*. Está firmado con la clave de depuración para instalarlo directamente.
+
+En local hacen falta el SDK de Android, el NDK r27 y CMake 3.22:
+
+```sh
+cd android
+./gradlew assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+Solo arm64-v8a (AYN Thor, Nvidia Shield).
+
+## Uso
+
+1. **Carpeta de juegos**: elige con el selector del sistema (SAF) la carpeta de los juegos. Formatos: `.cue/.bin`,
+   `.chd`, `.pbp`, `.iso`, `.m3u`. No hace falta el permiso de "acceso a todos los archivos": cada archivo de
+   la carpeta se abre por SAF y se pasa al core con un enlace a su descriptor, así que un `.cue` encuentra sus
+   pistas `.bin`.
+2. **Importar BIOS**: copia `scph5500.bin` (JP), `scph5501.bin` (US) o `scph5502.bin` (EU) a la app. Sin BIOS
+   se usa OpenBIOS (incluido, menos compatible). No incluyas BIOS ni juegos en el repositorio.
+3. Elige un juego. Las tarjetas de memoria se guardan solas (una por juego) en
+   `Android/data/com.dualstation/files/saves/`, y los estados en `.../files/states/`.
+
+### Mando
+
+El mando del Thor y los mandos Bluetooth funcionan sin controles táctiles. El primer mando que se usa es el
+jugador 1, el segundo el jugador 2. La asignación es por posición: abajo = ✕, derecha = ○, izquierda = □,
+arriba = △.
+
+| Atajo (mantén **Select**) | Acción |
+|---|---|
+| L1 / R1 | Separación − / + |
+| L2 / R2 | Convergencia − / + |
+| □ | Intercambiar ojos |
+| △ | Cambiar de modo: 2D → Lado a lado (mismo fotograma) → Lado a lado 3D |
+| ↑ / ↓ | Guardar / cargar estado |
+| Start (o botón Atrás) | Menú de pausa (en la pantalla de la consola) |
+
+Si pulsas Select y lo sueltas sin otro botón, el juego recibe un Select normal.
+
+### Ajustes 3D
+
+- **Separación**: desplazamiento máximo de cada ojo, en píxeles nativos de PSX, para algo en el infinito.
+  1,5 por defecto (unos 3 px de disparidad total sobre 320, ~1 % del ancho).
+- **Intensidad**: multiplicador `k` de la separación (100 % por defecto).
+- **Convergencia**: profundidad (en unidades SZ del GTE) que cae en el plano de la pantalla. Lo que está
+  más cerca sale hacia fuera y lo que está más lejos se mete hacia dentro. Súbela si el personaje sale
+  demasiado; bájala para meter más la escena.
+- **Intercambiar ojos**: igual que el "Cambio I/D" de la tele.
+- **Panorámico 16:9**: activa el hack de pantalla ancha del core, y cada mitad pasa de 4:3 con barras a
+  16:9 completo.
+
+## Configurar la tele (Samsung UE48H6200, serie H)
+
+1. Conecta el Thor (USB-C → HDMI) o la Shield a una entrada HDMI y **arranca un juego antes de nada**. La tele
+   solo ofrece "Lado a lado" y "Arriba y abajo" si recibe **señal HDMI a 720p o 1080p**. Sin señal, o en la
+   antena, solo aparece "2D→3D". Dual-Station pide 1920×1080 a la pantalla externa.
+2. `MENU → Imagen → 3D → Modo 3D → Lado a lado`. El modo **no se activa solo**: la tele solo detecta
+   automáticamente el 3D *frame packing* de HDMI 1.4, que Dual-Station no usa.
+3. Enciende las gafas SSG-5100GB (Bluetooth; la primera vez hay que emparejarlas acercándolas a la tele).
+4. Abre el **Patrón 3D** (menú principal, o Start → "Patrón de calibración 3D" en pleno juego):
+   - Tapándote el ojo derecho debes leer **IZQ**, y tapándote el izquierdo, **DER**. Si sale al revés,
+     intercambia los ojos en Dual-Station (Select + □) o con el "Cambio I/D" de la tele, **pero no con los dos
+     a la vez**.
+   - El cuadrado **DELANTE** debe salir de la pantalla, **PANTALLA** quedarse en ella, y **DETRÁS** y **FONDO**
+     meterse hacia dentro.
+   - El **círculo debe verse redondo** y el marco 4:3 debe tocar arriba y abajo, con la misma barra negra a cada
+     lado. Si se ve ovalado, la tele no está en "Lado a lado" o el formato de imagen de la tele no es el correcto
+     (prueba `Imagen → Tamaño de imagen → 16:9` o "Ajuste a pantalla").
+5. **Nombre de la entrada HDMI**: si la entrada está configurada o detectada como **"PC"** (`Fuente →
+   Herramientas → Editar nombre`), la tele limita el 3D y algunas opciones de imagen. Cámbiala a "Consola de
+   juegos", "Reproductor BD" o similar. No es un problema del emulador.
+6. Opcional: el **modo Juego** de la tele reduce el retardo, pero en algunos firmwares de la serie H desactiva
+   opciones de 3D. Si "Lado a lado" desaparece con el modo Juego activo, desactívalo.
+
+## Primera prueba (orden recomendado)
+
+1. Instala el APK en el Thor y abre el **Patrón 3D** sin HDMI: debe verse en la pantalla de la consola.
+2. Conecta el HDMI: el patrón debe pasar a la tele y la consola debe mostrar el panel negro de estado.
+   Pon la tele en "Lado a lado" y repasa el punto 4 de la guía de arriba.
+3. Arranca un juego en modo **2D** (Select + △ cambia de modo): comprueba la imagen, el sonido y el mando.
+4. Pasa a **Lado a lado (mismo fotograma)**: la imagen debe verse plana y bien proporcionada con las gafas.
+5. Pasa a **Lado a lado 3D** con Crash Bandicoot, Spyro, Ape Escape o Metal Gear Solid, y ajusta la separación y
+   la convergencia. Después prueba Final Fantasy VII o Resident Evil: los personajes 3D deben tener volumen y el
+   decorado prerenderizado debe quedarse en el plano de la pantalla.
+
+Si algo falla, un `adb logcat -s DualStation SwanStation` ayuda mucho.
+
+### Otros dispositivos
+
+- **Nvidia Shield (Android TV)**: la salida HDMI es la pantalla principal, así que el juego se dibuja en ella
+  directamente. Fija la resolución de la Shield a 1080p (Ajustes → Pantalla) para que la tele ofrezca
+  "Lado a lado".
+- **Mini PC con Windows**: este frontend es solo para Android.
+
+## Limitaciones conocidas
+
+- El estéreo solo existe en el renderizador **OpenGL ES** (el que usa Android). Los backends Vulkan, D3D y
+  software del core no lo implementan.
+- Juegos que leen la VRAM con la CPU (algunos efectos de desenfoque o transiciones) ven la imagen del ojo
+  izquierdo.
+- El modo "renderizador software para lecturas" y el *downsampling* se desactivan con el 3D.
+- La geometría 3D que no pasa por el GTE (raro) sale plana. Las primitivas 2D siempre van en el plano de la
+  pantalla.
+- Fuera de alcance por ahora: frame packing HDMI 1.4, anaglifo, doble pantalla, juego online y logros.

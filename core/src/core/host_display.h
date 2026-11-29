@@ -105,9 +105,15 @@ public:
   int32_t GetDisplayHeight() const { return m_display_height; }
   float GetDisplayAspectRatio() const { return m_display_aspect_ratio; }
 
+  // Dual-Station: right-eye display texture (same view rect as the left one). nullptr = mono / same as left.
+  void* GetStereoRightHandle() const { return m_stereo_right_handle; }
+  void SetStereoRightHandle(void* handle) { m_stereo_right_handle = handle; }
+  void OverrideDisplayTextureHandle(void* handle) { m_display_texture_handle = handle; }
+
   void ClearDisplayTexture()
   {
     m_display_texture_handle = nullptr;
+    m_stereo_right_handle = nullptr;
     m_display_texture_width = 0;
     m_display_texture_height = 0;
     m_display_texture_view_x = 0;
@@ -194,6 +200,7 @@ protected:
   float m_display_aspect_ratio = 1.0f;
 
   void* m_display_texture_handle = nullptr;
+  void* m_stereo_right_handle = nullptr;
   HostDisplayPixelFormat m_display_texture_format = HostDisplayPixelFormat::Count;
   int32_t m_display_texture_width = 0;
   int32_t m_display_texture_height = 0;

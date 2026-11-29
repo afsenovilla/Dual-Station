@@ -1,4 +1,5 @@
 #include "gpu_hw.h"
+#include "stereo.h"
 #include "common/state_wrapper.h"
 #include "cpu_core.h"
 #include "gpu_sw_backend.h"
@@ -102,6 +103,8 @@ bool GPU_HW::Initialize(HostDisplay* host_display)
 
   return true;
 }
+
+StereoSettings g_stereo;
 
 void GPU_HW::Reset(bool clear_vram)
 {
@@ -396,7 +399,8 @@ uint32_t GPU_HW::CalculateResolutionScale() const
 
 GPUDownsampleMode GPU_HW::GetDownsampleMode(uint32_t resolution_scale) const
 {
-  if (resolution_scale == 1)
+  // Dual-Station: the downsample target is shared between eyes, so it's never used with stereo resources.
+  if (resolution_scale == 1 || g_stereo.enabled)
     return GPUDownsampleMode::Disabled;
 
   if (g_settings.gpu_downsample_mode == GPUDownsampleMode::Adaptive)
@@ -694,6 +698,7 @@ void GPU_HW::LoadVertices()
       std::array<BatchVertex, 4> vertices;
       std::array<std::array<int32_t, 2>, 4> native_vertex_positions;
       bool valid_w = g_settings.gpu_pgxp_texture_correction;
+      bool valid_sd = true; // Dual-Station: all vertices have a precise PGXP depth
       for (uint32_t i = 0; i < num_vertices; i++)
       {
         const uint32_t color = (shaded && i > 0) ? (FifoPop() & UINT32_C(0x00FFFFFF)) : first_color;
@@ -710,9 +715,27 @@ void GPU_HW::LoadVertices()
 
         if (pgxp)
         {
-          valid_w &=
+          const bool precise =
             PGXP::GetPreciseVertex(static_cast<uint32_t>(maddr_and_pos >> 32), vp.bits, native_x, native_y, m_drawing_offset.x,
                                    m_drawing_offset.y, &vertices[i].x, &vertices[i].y, &vertices[i].w);
+          valid_w &= precise;
+          valid_sd &= precise;
+        }
+      }
+      if (pgxp && g_stereo.enabled)
+      {
+        // Dual-Station: keep the PGXP W as stereo depth when every vertex of the polygon had a precise one.
+        if (valid_sd)
+        {
+          for (uint32_t i = 0; i < num_vertices; i++)
+            vertices[i].sd = vertices[i].w;
+          m_stereo_frame_had_depth = true;
+          if (m_stereo_right_stale)
+          {
+            FlushRender();
+            OnStereoDepthArrived();
+            m_stereo_right_stale = false;
+          }
         }
       }
       if (pgxp)
