@@ -19,7 +19,9 @@ import android.view.View;
  *   <li>A 4:3 frame with a circle: the circle must look round on the TV, the frame must touch the top and
  *       bottom of the screen with equal black bars left and right (pillarbox check).</li>
  * </ul>
- * Disparities are in full-resolution pixels (as seen after the TV stretches each half).
+ * Disparities are in full-resolution pixels (as seen after the TV stretches each half). They are kept small
+ * (-20..+28 px, about -1%..+1.5% of the width): active-shutter LCD TVs leak some of the other eye's image
+ * (crosstalk), which shows as a faint ghost next to anything off the screen plane and grows with disparity.
  */
 public final class CalibrationView extends View {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -85,14 +87,14 @@ public final class CalibrationView extends View {
         }
 
         // Depth squares: negative disparity = in front of the screen.
-        drawSquare(c, eye, W / 2f - picW * 0.30f, H * 0.62f, -40, Color.rgb(255, 200, 0), "DELANTE");
+        drawSquare(c, eye, W / 2f - picW * 0.30f, H * 0.62f, -20, Color.rgb(255, 200, 0), "DELANTE");
         drawSquare(c, eye, W / 2f - picW * 0.10f, H * 0.62f, 0, Color.WHITE, "PANTALLA");
-        drawSquare(c, eye, W / 2f + picW * 0.10f, H * 0.62f, 30, Color.rgb(0, 200, 120), "DETRÁS");
-        drawSquare(c, eye, W / 2f + picW * 0.30f, H * 0.62f, 60, Color.rgb(0, 140, 255), "FONDO");
+        drawSquare(c, eye, W / 2f + picW * 0.10f, H * 0.62f, 14, Color.rgb(0, 200, 120), "DETRÁS");
+        drawSquare(c, eye, W / 2f + picW * 0.30f, H * 0.62f, 28, Color.rgb(0, 140, 255), "FONDO");
 
         p.setTextSize(34);
         p.setColor(Color.LTGRAY);
-        c.drawText("Dual-Station · patrón de calibración · Select+Y intercambia ojos · Atrás para salir",
+        c.drawText("Dual-Station · patrón de calibración · Select+□ intercambia ojos · Atrás para salir",
                 W / 2f, H - 40, p);
     }
 

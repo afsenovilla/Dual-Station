@@ -133,6 +133,10 @@ Si pulsas Select y lo sueltas sin otro botón, el juego recibe un Select normal.
      a la vez**.
    - El cuadrado **DELANTE** debe salir de la pantalla, **PANTALLA** quedarse en ella, y **DETRÁS** y **FONDO**
      meterse hacia dentro.
+   - Es normal ver una **sombra tenue** junto a los cuadrados que no están en el plano de la pantalla: es la
+     imagen del otro ojo que se cuela (diafonía), propia de las teles 3D activas LCD. Con el ojo izquierdo, la
+     sombra de DELANTE queda a su izquierda y las de DETRÁS/FONDO a su derecha; si es al revés, los ojos están
+     intercambiados. PANTALLA nunca tiene sombra.
    - El **círculo debe verse redondo** y el marco 4:3 debe tocar arriba y abajo, con la misma barra negra a cada
      lado. Si se ve ovalado, la tele no está en "Lado a lado" o el formato de imagen de la tele no es el correcto
      (prueba `Imagen → Tamaño de imagen → 16:9` o "Ajuste a pantalla").

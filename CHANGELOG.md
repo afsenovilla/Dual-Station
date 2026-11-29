@@ -20,6 +20,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Ajuste **Salida → Pantalla de salida**: automática, pantalla del dispositivo o una pantalla concreta.
 
 ### Corregido
+- Patrón de calibración: separaciones más pequeñas (−20/0/+14/+28 px) para que la diafonía de las teles 3D
+  activas moleste menos; el texto indicaba Select+Y en vez de Select+□.
 - No se cambia el modo HDMI si la salida ya está a 1080p y a la frecuencia adecuada (±0,5 Hz); antes se
   forzaba 59,94 → 60 Hz sin necesidad. Nuevo ajuste para desactivar el cambio de modo por completo.
 - El aviso de versión nueva ahora comprueba cada vez que se abre la app (antes, como mucho cada 6 horas, y
