@@ -17,7 +17,7 @@ import android.widget.TextView;
 public final class SbsOverlay extends FrameLayout {
     private final TextView left, right;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable hide = () -> { left.setVisibility(GONE); right.setVisibility(GONE); };
+    private final Runnable hide;
     private boolean sbs = true;
 
     public SbsOverlay(Context c) {
@@ -26,6 +26,7 @@ public final class SbsOverlay extends FrameLayout {
         right = make(c);
         addView(left);
         addView(right);
+        hide = () -> { left.setVisibility(GONE); right.setVisibility(GONE); };
     }
 
     private static TextView make(Context c) {
