@@ -69,7 +69,12 @@ public final class OutputController implements DisplayManager.DisplayListener {
         preferredRefresh = hz;
         if (presentation != null)
             presentation.applyMode(hz);
+        else if (localIsTv())
+            applyDisplayMode(activity.getWindow(), activity.getWindowManager().getDefaultDisplay(), hz);
     }
+
+    /** On Android TV the built-in display *is* the HDMI output, so it gets the 1080p mode too. */
+    private boolean localIsTv() { return MainActivity.isTv(activity); }
 
     private Display findExternal() {
         Display[] ds = dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
@@ -102,6 +107,8 @@ public final class OutputController implements DisplayManager.DisplayListener {
         localContainer.addView(localContent, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         localPlaceholder.setVisibility(View.GONE);
+        if (localIsTv())
+            applyDisplayMode(activity.getWindow(), activity.getWindowManager().getDefaultDisplay(), preferredRefresh);
         factory.onTargetChanged(false, activity.getWindowManager().getDefaultDisplay());
     }
 
@@ -121,6 +128,26 @@ public final class OutputController implements DisplayManager.DisplayListener {
     @Override public void onDisplayAdded(int id) { update(); }
     @Override public void onDisplayRemoved(int id) { update(); }
     @Override public void onDisplayChanged(int id) {}
+
+    /**
+     * Ask for 1920x1080 at the refresh rate closest to {@code hz}. The TV only offers "Lado a lado" on 720p/1080p
+     * input, so a 4K output (typical on Nvidia Shield) must be switched down while playing.
+     */
+    public static void applyDisplayMode(Window w, Display d, float hz) {
+        Display.Mode best = null;
+        float bestScore = Float.MAX_VALUE;
+        for (Display.Mode m : d.getSupportedModes()) {
+            int mw = Math.max(m.getPhysicalWidth(), m.getPhysicalHeight());
+            int mh = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
+            float score = Math.abs(m.getRefreshRate() - hz) + ((mw == OUT_W && mh == OUT_H) ? 0 : 1000);
+            if (score < bestScore) { bestScore = score; best = m; }
+        }
+        if (best != null) {
+            WindowManager.LayoutParams lp = w.getAttributes();
+            lp.preferredDisplayModeId = best.getModeId();
+            w.setAttributes(lp);
+        }
+    }
 
     public static void hideSystemBars(Window w) {
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -152,22 +179,6 @@ public final class OutputController implements DisplayManager.DisplayListener {
             setContentView(factory.create(getContext()));
         }
 
-        /** Ask for 1920x1080 at the refresh rate closest to {@code hz}; the TV only offers SBS on 720p/1080p input. */
-        void applyMode(float hz) {
-            Display d = getDisplay();
-            Display.Mode best = null;
-            float bestScore = Float.MAX_VALUE;
-            for (Display.Mode m : d.getSupportedModes()) {
-                int w = Math.max(m.getPhysicalWidth(), m.getPhysicalHeight());
-                int h = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
-                float score = Math.abs(m.getRefreshRate() - hz) + ((w == OUT_W && h == OUT_H) ? 0 : 1000);
-                if (score < bestScore) { bestScore = score; best = m; }
-            }
-            if (best != null) {
-                WindowManager.LayoutParams lp = getWindow().getAttributes();
-                lp.preferredDisplayModeId = best.getModeId();
-                getWindow().setAttributes(lp);
-            }
-        }
+        void applyMode(float hz) { applyDisplayMode(getWindow(), getDisplay(), hz); }
     }
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android TV launcher banner (320x180): red/blue eye halves, like an SBS frame. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#101014" android:pathData="M0,0h320v180h-320z"/>
+    <path android:fillColor="#E04848" android:pathData="M40,40h110v100h-110z"/>
+    <path android:fillColor="#4890E0" android:pathData="M170,40h110v100h-110z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M150,86h20v8h-20z"/>
+</vector>

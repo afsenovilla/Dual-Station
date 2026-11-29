@@ -27,7 +27,7 @@ import java.util.Locale;
  * Runs a game (or the calibration pattern) and sends the 1920x1080 picture to the HDMI display if present.
  * The built-in screen then shows a status panel (and the pause menu); otherwise the picture is shown locally.
  *
- * Hotkeys (hold Select):  L1/R1 separation -/+   L2/R2 convergence -/+   Square (X) swap eyes
+ * Hotkeys (hold Select, or Back on pads without Select; Back+Start sends Select to the game):  L1/R1 separation -/+   L2/R2 convergence -/+   Square (X) swap eyes
  *                         Triangle (Y) cycle 2D / SBS same frame / SBS 3D   D-pad up/down save/load state
  *                         Start pause menu.  Back also opens the pause menu.
  */
@@ -51,6 +51,7 @@ public final class EmulationActivity extends Activity implements OutputControlle
 
     // hotkeys
     private boolean selectHeld, comboUsed;
+    private boolean backHeld, backComboUsed;
     private int comboSuppressed;
     private int prevAnalog;
 
@@ -192,7 +193,16 @@ public final class EmulationActivity extends Activity implements OutputControlle
     @Override public boolean dispatchKeyEvent(KeyEvent ev) {
         int code = ev.getKeyCode();
         if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_BUTTON_MODE) {
-            if (ev.getAction() == KeyEvent.ACTION_UP) openMenu();
+            // Back is also a hotkey modifier, for pads without Select (Nvidia Shield controller):
+            // tap = pause menu, hold + button = the same hotkeys as Select, hold + Start = Select for the game.
+            if (ev.getRepeatCount() > 0) return true;
+            if (ev.getAction() == KeyEvent.ACTION_DOWN) { backHeld = true; backComboUsed = false; }
+            else if (ev.getAction() == KeyEvent.ACTION_UP) {
+                backHeld = false;
+                comboSuppressed = 0;
+                updateSuppression();
+                if (!backComboUsed) openMenu();
+            }
             return true;
         }
         if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE)
@@ -214,6 +224,16 @@ public final class EmulationActivity extends Activity implements OutputControlle
                 updateSuppression();
                 input.setButton(port, bit, down);
                 return true;
+            }
+            if (backHeld && down) {
+                backComboUsed = true;
+                boolean handled = bit == InputMapper.START ? tapSelectTrue() : hotkey(bit);
+                if (handled) {
+                    comboSuppressed |= 1 << bit;
+                    updateSuppression();
+                    input.setButton(port, bit, down);
+                    return true;
+                }
             }
             if (selectHeld && down) {
                 if (hotkey(bit)) {
@@ -240,7 +260,7 @@ public final class EmulationActivity extends Activity implements OutputControlle
                 int released = prevAnalog & ~now;
                 prevAnalog = now;
                 for (int bit = 0; bit < 16; bit++) {
-                    if ((pressed & (1 << bit)) != 0 && selectHeld && hotkey(bit)) { comboUsed = true; comboSuppressed |= 1 << bit; }
+                    if ((pressed & (1 << bit)) != 0 && (selectHeld || backHeld) && hotkey(bit)) { comboUsed = true; backComboUsed |= backHeld; comboSuppressed |= 1 << bit; }
                     if ((released & (1 << bit)) != 0) comboSuppressed &= ~(1 << bit);
                 }
                 updateSuppression();
@@ -253,6 +273,8 @@ public final class EmulationActivity extends Activity implements OutputControlle
     private void updateSuppression() {
         input.setSuppressed((selectHeld ? (1 << InputMapper.SELECT) : 0) | comboSuppressed);
     }
+
+    private boolean tapSelectTrue() { tapSelect(); return true; }
 
     /** Select pressed and released alone: deliver a short Select press to the game. */
     private void tapSelect() {
@@ -321,6 +343,7 @@ public final class EmulationActivity extends Activity implements OutputControlle
     private void openMenu() {
         input.clear();
         selectHeld = false;
+        backHeld = false;
         comboSuppressed = 0;
         updateSuppression();
         if (running) NativeLib.setPaused(true);

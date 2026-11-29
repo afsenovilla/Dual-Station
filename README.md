@@ -75,7 +75,7 @@ El mando del Thor y los mandos Bluetooth funcionan sin controles táctiles. El p
 jugador 1, el segundo el jugador 2. La asignación es por posición: abajo = ✕, derecha = ○, izquierda = □,
 arriba = △.
 
-| Atajo (mantén **Select**) | Acción |
+| Atajo (mantén **Select**, o **Atrás** en mandos sin Select) | Acción |
 |---|---|
 | L1 / R1 | Separación − / + |
 | L2 / R2 | Convergencia − / + |
@@ -84,7 +84,8 @@ arriba = △.
 | ↑ / ↓ | Guardar / cargar estado |
 | Start (o botón Atrás) | Menú de pausa (en la pantalla de la consola) |
 
-Si pulsas Select y lo sueltas sin otro botón, el juego recibe un Select normal.
+Si pulsas Select y lo sueltas sin otro botón, el juego recibe un Select normal. En mandos sin Select
+(Shield), **Atrás + Start** envía un Select al juego.
 
 ### Ajustes 3D
 
@@ -136,9 +137,20 @@ Si algo falla, un `adb logcat -s DualStation SwanStation` ayuda mucho.
 
 ### Otros dispositivos
 
-- **Nvidia Shield (Android TV)**: la salida HDMI es la pantalla principal, así que el juego se dibuja en ella
-  directamente. Fija la resolución de la Shield a 1080p (Ajustes → Pantalla) para que la tele ofrezca
-  "Lado a lado".
+- **Nvidia Shield (Android TV)**: funciona con la misma APK. La salida HDMI es la pantalla principal, así que
+  el juego se dibuja en ella directamente.
+  - Aparece en el lanzador de Android TV con su propio banner. La biblioteca se maneja con la cruceta del
+    mando (el elemento enfocado se resalta en azul) y los textos y márgenes son más grandes para verse de lejos.
+  - En Android TV casi nunca existe el selector de archivos del sistema, así que "Carpeta de juegos" e
+    "Importar BIOS" usan un navegador propio por la memoria interna y las unidades USB. La primera vez te
+    llevará a los ajustes para activar **"Acceso a todos los archivos"** para Dual-Station; vuelve atrás y
+    continúa.
+  - Al arrancar un juego se pide a la Shield **1080p** (60 Hz, o 50 Hz en PAL), aunque esté configurada en 4K,
+    porque la tele solo ofrece "Lado a lado" con señal de 720p o 1080p. Al salir del juego vuelve a su modo
+    normal. Si la Shield no cambia de modo, fíjala a 1080p en Ajustes → Pantalla y sonido → Resolución.
+  - **El mando de la Shield no tiene Select**, así que el botón **Atrás** hace de modificador: pulsado y
+    soltado abre el menú de pausa, y mantenido más otro botón funciona igual que los atajos con Select
+    (L1/R1, L2/R2, □, △, ↑/↓). **Atrás + Start** envía un Select al juego.
 - **Mini PC con Windows**: este frontend es solo para Android.
 
 ## Limitaciones conocidas

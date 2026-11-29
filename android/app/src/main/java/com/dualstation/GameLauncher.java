@@ -67,8 +67,11 @@ public final class GameLauncher {
 
     /** Copies a SAF document (BIOS image) into the core's system directory. */
     public static boolean importFile(Context ctx, Uri uri, File dstDir) {
-        DocumentFile d = DocumentFile.fromSingleUri(ctx, uri);
-        String name = d != null && d.getName() != null ? d.getName() : "bios.bin";
+        String name = "file".equals(uri.getScheme()) ? uri.getLastPathSegment() : null;
+        if (name == null) {
+            DocumentFile d = DocumentFile.fromSingleUri(ctx, uri);
+            name = d != null && d.getName() != null ? d.getName() : "bios.bin";
+        }
         dstDir.mkdirs();
         try (java.io.InputStream in = ctx.getContentResolver().openInputStream(uri);
              java.io.OutputStream out = new java.io.FileOutputStream(new File(dstDir, name))) {

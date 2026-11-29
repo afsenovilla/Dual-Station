@@ -28,12 +28,15 @@ public final class Prefs {
     public boolean pal50Hz() { return sp.getBoolean("pal_50hz", true); }
     public boolean fastBoot() { return sp.getBoolean("fast_boot", false); }
     public String gamesTree() { return sp.getString("games_tree", null); }
+    /** Plain-path games folder (Android TV, no SAF picker). Takes precedence over the SAF tree. */
+    public String gamesPath() { return sp.getString("games_path", null); }
+    public void setGamesPath(String p) { sp.edit().putString("games_path", p).apply(); }
 
     public void setSeparation(float v) { sp.edit().putInt("separation_x100", Math.round(clamp(v, SEP_MIN, SEP_MAX) * 100)).apply(); }
     public void setConvergence(float v) { sp.edit().putInt("convergence", Math.round(clamp(v, CONV_MIN, CONV_MAX))).apply(); }
     public void setSwapEyes(boolean v) { sp.edit().putBoolean("swap_eyes", v).apply(); }
     public void setOutputMode(int m) { sp.edit().putString("output_mode", Integer.toString(m)).apply(); }
-    public void setGamesTree(String uri) { sp.edit().putString("games_tree", uri).apply(); }
+    public void setGamesTree(String uri) { sp.edit().putString("games_tree", uri).putString("games_path", null).apply(); }
 
     static float clamp(float v, float lo, float hi) { return Math.max(lo, Math.min(hi, v)); }
 

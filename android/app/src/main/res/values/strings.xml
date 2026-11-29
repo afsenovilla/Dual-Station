@@ -10,6 +10,8 @@
     <string name="load_failed">No se pudo cargar el juego (¿falta la BIOS o el formato no es compatible?)</string>
     <string name="output_external">Salida por pantalla externa: %1$s</string>
     <string name="output_internal">Salida por la pantalla del dispositivo</string>
+    <string name="use_this_folder">Usar esta carpeta</string>
+    <string name="need_all_files">Activa «Acceso a todos los archivos» para Dual-Station y vuelve atrás</string>
     <string name="separation">Separación</string>
     <string name="intensity">Intensidad</string>
     <string name="convergence">Convergencia</string>
@@ -21,7 +23,7 @@
     <string name="menu_swap">Intercambiar ojos</string>
     <string name="menu_settings">Ajustes</string>
     <string name="menu_exit">Salir</string>
-    <string name="hotkeys_help">Mantén Select y pulsa:\nL1/R1 separación · L2/R2 convergencia · □ intercambiar ojos\n△ modo 2D / SBS / 3D · ↑ guardar · ↓ cargar · Start menú</string>
+    <string name="hotkeys_help">Mantén Select (o Atrás si tu mando no tiene Select) y pulsa:\nL1/R1 separación · L2/R2 convergencia · □ intercambiar ojos\n△ modo 2D / SBS / 3D · ↑ guardar · ↓ cargar · Start menú\nAtrás + Start = Select para el juego</string>
     <string-array name="pause_menu">
         <item>Continuar</item>
         <item>Guardar estado</item>

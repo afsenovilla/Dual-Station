@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:minHeight="@dimen/item_height" android:gravity="center_vertical"
+    android:paddingStart="20dp" android:paddingEnd="20dp"
+    android:textSize="@dimen/item_text" android:textColor="#e8e8f0" android:singleLine="true" android:ellipsize="end"
+    android:background="@drawable/focus_bg" android:duplicateParentState="false"/>

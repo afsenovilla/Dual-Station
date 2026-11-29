@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android TV: 10-foot UI and overscan-safe margins (5% of 960x540 dp). -->
+<resources>
+    <dimen name="screen_padding">48dp</dimen>
+    <dimen name="title_text">34sp</dimen>
+    <dimen name="info_text">18sp</dimen>
+    <dimen name="item_text">22sp</dimen>
+    <dimen name="item_height">60dp</dimen>
+    <dimen name="button_text">18sp</dimen>
+</resources>

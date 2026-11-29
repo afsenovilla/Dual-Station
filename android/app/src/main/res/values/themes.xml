@@ -9,4 +9,16 @@
     <style name="SettingsTheme" parent="Theme.AppCompat">
         <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
     </style>
+    <style name="LibButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_margin">4dp</item>
+        <item name="android:minHeight">@dimen/item_height</item>
+        <item name="android:textSize">@dimen/button_text</item>
+        <item name="android:textColor">#ffffff</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:background">@drawable/focus_bg</item>
+        <item name="android:focusable">true</item>
+    </style>
 </resources>
