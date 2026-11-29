@@ -23,7 +23,7 @@
     <string name="menu_swap">Intercambiar ojos</string>
     <string name="menu_settings">Ajustes</string>
     <string name="menu_exit">Salir</string>
-    <string name="hotkeys_help">Mantén Select (o Atrás si tu mando no tiene Select) y pulsa:\nL1/R1 separación · L2/R2 convergencia · □ intercambiar ojos\n△ modo 2D / SBS / 3D · ↑ guardar · ↓ cargar · Start menú\nAtrás + Start = Select para el juego</string>
+    <string name="hotkeys_help">Mantén Select y pulsa:\nL1/R1 separación · L2/R2 convergencia · □ intercambiar ojos\n△ modo 2D / SBS / 3D · ↑ guardar · ↓ cargar · Start menú</string>
     <string-array name="pause_menu">
         <item>Continuar</item>
         <item>Guardar estado</item>

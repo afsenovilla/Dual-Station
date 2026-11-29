@@ -75,17 +75,16 @@ El mando del Thor y los mandos Bluetooth funcionan sin controles táctiles. El p
 jugador 1, el segundo el jugador 2. La asignación es por posición: abajo = ✕, derecha = ○, izquierda = □,
 arriba = △.
 
-| Atajo (mantén **Select**, o **Atrás** en mandos sin Select) | Acción |
+| Atajo (mantén **Select**) | Acción |
 |---|---|
 | L1 / R1 | Separación − / + |
 | L2 / R2 | Convergencia − / + |
 | □ | Intercambiar ojos |
 | △ | Cambiar de modo: 2D → Lado a lado (mismo fotograma) → Lado a lado 3D |
 | ↑ / ↓ | Guardar / cargar estado |
-| Start (o botón Atrás) | Menú de pausa (en la pantalla de la consola) |
+| Start | Menú de pausa (también con Atrás, o con OK / menú / play-pausa del mando a distancia) |
 
-Si pulsas Select y lo sueltas sin otro botón, el juego recibe un Select normal. En mandos sin Select
-(Shield), **Atrás + Start** envía un Select al juego.
+Si pulsas Select y lo sueltas sin otro botón, el juego recibe un Select normal.
 
 ### Ajustes 3D
 
@@ -148,9 +147,10 @@ Si algo falla, un `adb logcat -s DualStation SwanStation` ayuda mucho.
   - Al arrancar un juego se pide a la Shield **1080p** (60 Hz, o 50 Hz en PAL), aunque esté configurada en 4K,
     porque la tele solo ofrece "Lado a lado" con señal de 720p o 1080p. Al salir del juego vuelve a su modo
     normal. Si la Shield no cambia de modo, fíjala a 1080p en Ajustes → Pantalla y sonido → Resolución.
-  - **El mando de la Shield no tiene Select**, así que el botón **Atrás** hace de modificador: pulsado y
-    soltado abre el menú de pausa, y mantenido más otro botón funciona igual que los atajos con Select
-    (L1/R1, L2/R2, □, △, ↑/↓). **Atrás + Start** envía un Select al juego.
+  - **Mando a distancia y mando de juego**: el mando a distancia sirve para la biblioteca, los ajustes y el menú
+    de pausa (Atrás, OK, menú o play/pausa lo abren en pleno juego), pero **nunca llega al juego**. Para jugar,
+    conecta un mando por Bluetooth o USB, que se convierte en el jugador 1 (y el siguiente en el 2). Los atajos
+    3D usan su botón Select (View/Share/Create según el mando).
 - **Mini PC con Windows**: este frontend es solo para Android.
 
 ## Limitaciones conocidas
