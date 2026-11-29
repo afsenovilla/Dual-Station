@@ -23,6 +23,8 @@ public final class Prefs {
     public float separation() { return sp.getInt("separation_x100", 300) / 100f; }
     public float intensity() { return sp.getInt("intensity_pct", 100) / 100f; }
     public float convergence() { return sp.getInt("convergence", 1000); }
+    /** Sprites/2D get depth from the drawing order (as the 3DS port); off = screen plane. */
+    public boolean spriteDepth() { return sp.getBoolean("sprite_depth", true); }
     public boolean widescreen() { return sp.getBoolean("widescreen", false); }
     public String resolutionScale() { return sp.getString("resolution_scale", "3"); }
     public boolean pal50Hz() { return sp.getBoolean("pal_50hz", true); }
@@ -54,7 +56,7 @@ public final class Prefs {
     /** Pushes stereo + output settings to the native side (cheap, safe to call any time). */
     public void applyToNative() {
         NativeLib.setOutput(outputMode(), widescreen());
-        NativeLib.setStereo(stereoEnabled(), swapEyes(), separation(), intensity(), convergence());
+        NativeLib.setStereo(stereoEnabled(), swapEyes(), separation(), intensity(), convergence(), spriteDepth());
     }
 
     /** Core options that must be set before a game boots. */
@@ -88,7 +90,7 @@ public final class Prefs {
     /** One line per setting, for diagnostic reports. */
     public String summary() {
         return "output_mode=" + outputMode() + " compat=" + compatMode() + " sep=" + separation() + " k=" + intensity()
-                + " conv=" + convergence() + " swap=" + swapEyes() + " wide=" + widescreen() + " scale=" + resolutionScale()
+                + " conv=" + convergence() + " swap=" + swapEyes() + " sprites=" + spriteDepth() + " wide=" + widescreen() + " scale=" + resolutionScale()
                 + " pal50=" + pal50Hz() + " fastboot=" + fastBoot() + " display=" + outputDisplay()
                 + " hdmiswitch=" + switchHdmiMode();
     }

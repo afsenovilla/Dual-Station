@@ -14,6 +14,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 ## [Sin publicar]
 
 ### Añadido
+- **Profundidad de sprites y 2D** (activada por defecto): sprites, rectángulos, líneas y polígonos 2D toman
+  profundidad de su orden de dibujo (lo primero, al fondo; lo último, delante; series de sprites con la misma
+  profundidad), como en el port de Tombi! para 3DS. Antes quedaban en el plano de la pantalla, lo que en
+  juegos 2,5D daba pistas de profundidad contradictorias.
 - **Cierres nativos del emulador**: un manejador de señales guarda la señal, la dirección y la pila
   (`lib.so+0xOFFSET`); si un juego se cierra de golpe, al volver a la biblioteca sale solo el informe con QR,
   esa pila y el registro previo al cierre. Cada release incluye las librerías con símbolos para traducir las
@@ -24,6 +28,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
   resto por defecto de SwanStation (sin PGXP), para descartar que un fallo venga de las opciones de Dual-Station.
 
 ### Corregido
+- **Sin sonido**: el flujo de AAudio muere al cambiar el modo HDMI (p. ej. a 50 Hz en juegos PAL) o el
+  dispositivo de audio, y no se reabría. Ahora se reabre solo, y los fallos de audio quedan en el registro.
 - **Cierre (SIGSEGV) al dibujar el primer polígono 3D** con el modo Lado a lado 3D (Kula World justo tras el
   aviso de copyright, basura en Tombi!): al resincronizar el ojo derecho se vaciaba el lote de vértices y no
   se volvía a reservar espacio para el polígono en curso (`GPU_HW::LoadVertices`, escritura en puntero nulo).

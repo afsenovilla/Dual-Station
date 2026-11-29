@@ -1811,6 +1811,7 @@ void GPU_HW_OpenGL::UpdateDisplay()
   if (!g_stereo.enabled || m_eye_r.fbo == 0)
   {
     m_host_display->SetStereoRightHandle(nullptr);
+    StereoEndFrame();
     return;
   }
 
@@ -1833,6 +1834,7 @@ void GPU_HW_OpenGL::UpdateDisplay()
   if (!m_stereo_frame_had_depth)
     m_stereo_right_stale = true;
   m_stereo_frame_had_depth = false;
+  StereoEndFrame();
 }
 
 void GPU_HW_OpenGL::UpdateDisplayForCurrentEye()

@@ -25,7 +25,8 @@ public final class NativeLib {
     public static native void setSurface(Surface surface);
     public static native void setPaused(boolean paused);
     public static native void setInput(int port, int buttons, int lx, int ly, int rx, int ry);
-    public static native void setStereo(boolean enabled, boolean swapEyes, float separation, float intensity, float convergence);
+    public static native void setStereo(boolean enabled, boolean swapEyes, float separation, float intensity, float convergence,
+                                        boolean spriteDepth);
     public static native void setOutput(int mode, boolean widescreen);
     public static native void saveState(String path);
     public static native void loadState(String path);

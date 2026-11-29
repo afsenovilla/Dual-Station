@@ -314,6 +314,13 @@ protected:
   virtual void OnStereoDepthArrived() {}
   bool m_stereo_right_stale = true;
   bool m_stereo_frame_had_depth = false;
+  // Drawing-order depth for primitives the GTE didn't project (see StereoSettings::sprite_depth).
+  uint32_t m_stereo_prim_index = 0;   // primitives so far in this frame
+  uint32_t m_stereo_prev_count = 1;   // primitives in the previous frame
+  bool m_stereo_run_active = false;   // a run of consecutive rectangles keeps its first one's depth
+  float m_stereo_run_sd = 0.0f;
+  float StereoOrderSd(bool rectangle);
+  void StereoEndFrame();
 
   uint32_t CalculateResolutionScale() const;
   GPUDownsampleMode GetDownsampleMode(uint32_t resolution_scale) const;

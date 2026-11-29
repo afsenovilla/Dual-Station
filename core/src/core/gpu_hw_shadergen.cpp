@@ -223,9 +223,11 @@ std::string GPU_HW_ShaderGen::GenerateBatchVertexShader(bool textured)
 
 #ifdef DUAL_STATION_STEREO
   // x_eye = x + eye * sep * k * (1 - conv / w); vertices without depth (a_stereo_depth == 0) stay on the screen plane.
-  if (a_stereo_depth > 0.0 && u_stereo.x != 0.0)
+  // a_stereo_depth < -5: a precomputed factor (drawing-order depth of sprites / 2D primitives), see stereo.h.
+  if (u_stereo.x != 0.0 && a_stereo_depth != 0.0)
   {
-    float factor = clamp(1.0 - (u_stereo.y / a_stereo_depth), u_stereo.z, u_stereo.w);
+    float factor = (a_stereo_depth > 0.0) ? clamp(1.0 - (u_stereo.y / a_stereo_depth), u_stereo.z, u_stereo.w)
+                                          : (-a_stereo_depth - 10.0);
     pos_x += (u_stereo.x * factor) / 512.0;
   }
 #endif

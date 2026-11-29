@@ -15,6 +15,8 @@
             app:min="250" android:max="20000" app:defaultValue="1000" app:showSeekBarValue="true"
            />
         <SwitchPreferenceCompat app:key="swap_eyes" app:title="Intercambiar ojos" app:defaultValue="false"/>
+        <SwitchPreferenceCompat app:key="sprite_depth" app:title="Profundidad de sprites y 2D" app:defaultValue="true"
+            app:summary="Los sprites (personajes 2D, objetos, HUD) toman profundidad de su orden de dibujo: lo primero que se dibuja, al fondo; lo último, delante. Desactivado: quedan en el plano de la pantalla."/>
     </PreferenceCategory>
     <PreferenceCategory app:title="Salida">
         <ListPreference app:key="output_display" app:title="Pantalla de salida" app:defaultValue="auto"

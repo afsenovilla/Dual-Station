@@ -106,6 +106,39 @@ bool GPU_HW::Initialize(HostDisplay* host_display)
 
 StereoSettings g_stereo;
 
+float GPU_HW::StereoOrderSd(bool rectangle)
+{
+  if (!g_stereo.enabled || !g_stereo.sprite_depth || m_stereo_right_stale)
+  {
+    m_stereo_run_active = false;
+    return 0.0f;
+  }
+  // A run of rectangles side by side (tile maps, a menu's pieces, a pre-rendered room) keeps its first
+  // rectangle's depth: per-rectangle depths would open one-pixel gaps between them.
+  if (rectangle && m_stereo_run_active)
+    return m_stereo_run_sd;
+
+  // 1 = drawn first (farthest) .. 0 = drawn last (nearest).
+  float d = 1.0f - static_cast<float>(m_stereo_prim_index) / static_cast<float>(std::max<uint32_t>(m_stereo_prev_count, 1));
+  d = std::clamp(d, 0.0f, 1.0f);
+  const float f = std::clamp(g_stereo.sprite_focus, 0.05f, 0.95f);
+  // Behind the screen past the focus, up to the full separation; in front of it before, up to NEAR_MAX of it.
+  const float factor = (d > f) ? (d - f) / (1.0f - f) : -STEREO_ORDER_NEAR_MAX * (f - d) / f;
+  const float sd = -(factor + STEREO_SD_FACTOR_BIAS);
+  m_stereo_run_active = rectangle;
+  m_stereo_run_sd = sd;
+  return sd;
+}
+
+void GPU_HW::StereoEndFrame()
+{
+  // 30 fps games draw nothing every other vblank: an empty interval keeps the last real frame's count.
+  if (m_stereo_prim_index > 0)
+    m_stereo_prev_count = m_stereo_prim_index;
+  m_stereo_prim_index = 0;
+  m_stereo_run_active = false;
+}
+
 void GPU_HW::Reset(bool clear_vram)
 {
   GPU::Reset(clear_vram);
@@ -683,6 +716,7 @@ void GPU_HW::LoadVertices()
   const GPURenderCommand rc{m_render_command.bits};
   const uint32_t texpage = static_cast<uint32_t>(m_draw_mode.mode_reg.bits) | (static_cast<uint32_t>(m_draw_mode.palette_reg) << 16);
   const float depth = GetCurrentNormalizedVertexDepth();
+  m_stereo_prim_index++;
 
   switch (rc.primitive)
   {
@@ -730,6 +764,7 @@ void GPU_HW::LoadVertices()
           for (uint32_t i = 0; i < num_vertices; i++)
             vertices[i].sd = vertices[i].w;
           m_stereo_frame_had_depth = true;
+          m_stereo_run_active = false;
           if (m_stereo_right_stale)
           {
             FlushRender();
@@ -739,6 +774,13 @@ void GPU_HW::LoadVertices()
             // (same as SetBatchDepthBuffer does), or the vertex copy below writes through a null pointer.
             EnsureVertexBufferSpaceForCurrentCommand();
           }
+        }
+        else
+        {
+          // 2D polygon (not projected by the GTE): drawing-order depth.
+          const float sd = StereoOrderSd(false);
+          for (uint32_t i = 0; i < num_vertices; i++)
+            vertices[i].sd = sd;
         }
       }
       if (pgxp)
@@ -852,6 +894,7 @@ void GPU_HW::LoadVertices()
 
     case GPUPrimitive::Rectangle:
     {
+      BatchVertex* const stereo_first = m_batch_current_vertex_ptr;
       const uint32_t color = rc.color_for_first_vertex;
       const GPUVertexPosition vp{FifoPop()};
       const int32_t pos_x = TruncateGPUVertexPosition(m_drawing_offset.x + vp.x);
@@ -951,6 +994,12 @@ void GPU_HW::LoadVertices()
         cmd->texcoord = (static_cast<uint16_t>(texcoord_y) << 8) | static_cast<uint16_t>(texcoord_x);
         m_sw_renderer->PushCommand(cmd);
       }
+      if (g_stereo.enabled && stereo_first && m_batch_current_vertex_ptr > stereo_first)
+      {
+        const float sd = StereoOrderSd(true);
+        for (BatchVertex* v = stereo_first; v < m_batch_current_vertex_ptr; v++)
+          v->sd = sd;
+      }
     }
     break;
 
@@ -958,6 +1007,7 @@ void GPU_HW::LoadVertices()
     {
       if (m_batch.use_depth_buffer)
         SetBatchDepthBuffer(false);
+      BatchVertex* const stereo_first = m_batch_current_vertex_ptr;
 
       if (!rc.polyline)
       {
@@ -1078,6 +1128,12 @@ void GPU_HW::LoadVertices()
 
         if (cmd)
           m_sw_renderer->PushCommand(cmd);
+      }
+      if (g_stereo.enabled && stereo_first && m_batch_current_vertex_ptr > stereo_first)
+      {
+        const float sd = StereoOrderSd(false);
+        for (BatchVertex* v = stereo_first; v < m_batch_current_vertex_ptr; v++)
+          v->sd = sd;
       }
     }
     break;

@@ -31,7 +31,8 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 
 void InstallNativeCrashHandler(const char* path);
-extern "C" void dualstation_set_stereo(int enabled, int swap_eyes, float separation, float intensity, float convergence);
+extern "C" void dualstation_set_stereo(int enabled, int swap_eyes, float separation, float intensity, float convergence,
+                                       int sprite_depth);
 
 namespace {
 
@@ -55,6 +56,7 @@ struct Stereo
   bool enabled = true;
   bool swap = false;
   float sep = 3.0f, k = 1.0f, conv = 1000.0f;
+  bool sprite_depth = true;
 } g_stereo_cfg;
 
 // ------------------------------------------------------------------------------------------------
@@ -117,6 +119,17 @@ std::mutex g_audio_mutex;
 std::vector<int16_t> g_audio_ring(48000 * 2);
 size_t g_audio_r = 0, g_audio_w = 0, g_audio_fill = 0;
 AAudioStream* g_audio_stream = nullptr;
+int g_audio_rate = 44100;
+std::atomic<bool> g_audio_restart{false};
+
+// Called by AAudio on its own thread when the stream dies (typically AAUDIO_ERROR_DISCONNECTED when the HDMI
+// mode changes, e.g. the 50 Hz switch for PAL games, or the audio device changes). The stream can't be
+// reopened from this callback: the emulation thread does it.
+void AudioErrorCallback(AAudioStream*, void*, aaudio_result_t error)
+{
+  LOGE("AAudio stream error: %s (%d), reopening", AAudio_convertResultToText(error), error);
+  g_audio_restart = true;
+}
 
 aaudio_data_callback_result_t AudioCallback(AAudioStream*, void*, void* audio_data, int32_t num_frames)
 {
@@ -135,21 +148,51 @@ aaudio_data_callback_result_t AudioCallback(AAudioStream*, void*, void* audio_da
   return AAUDIO_CALLBACK_RESULT_CONTINUE;
 }
 
-void AudioOpen(int sample_rate)
+bool AudioOpenWith(int sample_rate, bool low_latency)
 {
   AAudioStreamBuilder* b = nullptr;
-  if (AAudio_createStreamBuilder(&b) != AAUDIO_OK)
-    return;
+  aaudio_result_t r = AAudio_createStreamBuilder(&b);
+  if (r != AAUDIO_OK)
+  {
+    LOGE("AAudio_createStreamBuilder: %s", AAudio_convertResultToText(r));
+    return false;
+  }
   AAudioStreamBuilder_setFormat(b, AAUDIO_FORMAT_PCM_I16);
   AAudioStreamBuilder_setChannelCount(b, 2);
-  AAudioStreamBuilder_setSampleRate(b, sample_rate);
-  AAudioStreamBuilder_setPerformanceMode(b, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
+  AAudioStreamBuilder_setSampleRate(b, sample_rate); // shared mode: AAudio resamples to the device rate
+  AAudioStreamBuilder_setSharingMode(b, AAUDIO_SHARING_MODE_SHARED);
+  if (low_latency)
+    AAudioStreamBuilder_setPerformanceMode(b, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
   AAudioStreamBuilder_setDataCallback(b, AudioCallback, nullptr);
-  if (AAudioStreamBuilder_openStream(b, &g_audio_stream) == AAUDIO_OK)
-    AAudioStream_requestStart(g_audio_stream);
-  else
-    g_audio_stream = nullptr;
+  AAudioStreamBuilder_setErrorCallback(b, AudioErrorCallback, nullptr);
+  r = AAudioStreamBuilder_openStream(b, &g_audio_stream);
   AAudioStreamBuilder_delete(b);
+  if (r != AAUDIO_OK)
+  {
+    LOGE("AAudio openStream (%d Hz, low_latency=%d): %s", sample_rate, low_latency, AAudio_convertResultToText(r));
+    g_audio_stream = nullptr;
+    return false;
+  }
+  r = AAudioStream_requestStart(g_audio_stream);
+  LOGI("AAudio stream: %d Hz requested, %d Hz actual, %d ch, burst %d, start=%s", sample_rate,
+       AAudioStream_getSampleRate(g_audio_stream), AAudioStream_getChannelCount(g_audio_stream),
+       AAudioStream_getFramesPerBurst(g_audio_stream), AAudio_convertResultToText(r));
+  return r == AAUDIO_OK;
+}
+
+void AudioOpen(int sample_rate)
+{
+  g_audio_rate = sample_rate;
+  g_audio_restart = false;
+  if (!AudioOpenWith(sample_rate, true))
+  {
+    if (g_audio_stream)
+    {
+      AAudioStream_close(g_audio_stream);
+      g_audio_stream = nullptr;
+    }
+    AudioOpenWith(sample_rate, false);
+  }
 }
 
 void AudioClose()
@@ -490,7 +533,7 @@ void ApplyStereo()
     s = g_stereo_cfg;
   }
   const bool core_stereo = s.enabled && g_output_mode.load() == static_cast<int>(OutputMode::SBSStereo);
-  dualstation_set_stereo(core_stereo, s.swap, s.sep, s.k, s.conv);
+  dualstation_set_stereo(core_stereo, s.swap, s.sep, s.k, s.conv, s.sprite_depth);
 }
 
 void Present()
@@ -613,6 +656,16 @@ void EmuThread()
     }
     if (cmd != Cmd::None)
       HandleCommand(cmd, cmd_path);
+
+    // Audio stream died (HDMI mode switch, device change): reopen it, at most every 500 ms.
+    static auto last_audio_try = std::chrono::steady_clock::time_point{};
+    if ((g_audio_restart.load() || (g_audio_stream && AAudioStream_getState(g_audio_stream) == AAUDIO_STREAM_STATE_DISCONNECTED)) &&
+        std::chrono::steady_clock::now() - last_audio_try > std::chrono::milliseconds(500))
+    {
+      last_audio_try = std::chrono::steady_clock::now();
+      AudioClose();
+      AudioOpen(g_audio_rate);
+    }
 
     ApplyStereo();
 
@@ -787,9 +840,10 @@ JNIEXPORT void JNICALL JNI(setInput)(JNIEnv*, jclass, jint port, jint buttons, j
 }
 
 JNIEXPORT void JNICALL JNI(setStereo)(JNIEnv*, jclass, jboolean enabled, jboolean swap, jfloat sep, jfloat k,
-                                      jfloat conv)
+                                      jfloat conv, jboolean sprite_depth)
 {
   std::lock_guard<std::mutex> lk(g_mutex);
+  g_stereo_cfg.sprite_depth = sprite_depth;
   g_stereo_cfg.enabled = enabled;
   g_stereo_cfg.swap = swap;
   g_stereo_cfg.sep = sep;
