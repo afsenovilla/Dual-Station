@@ -62,8 +62,8 @@ public final class EmulationActivity extends Activity implements OutputControlle
         title = getIntent().getStringExtra(EXTRA_TITLE);
         if (title == null) title = calibration ? getString(R.string.calibration) : "";
 
-        OutputController.hideSystemBars(getWindow());
         setContentView(R.layout.activity_emulation);
+        OutputController.hideSystemBars(getWindow());
         status = findViewById(R.id.status);
         FrameLayout container = findViewById(R.id.local_container);
         output = new OutputController(this, container, findViewById(R.id.external_panel), this);

@@ -232,7 +232,9 @@ public final class OutputController implements DisplayManager.DisplayListener {
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             w.setDecorFitsSystemWindows(false);
-            WindowInsetsController c = w.getInsetsController();
+            // getDecorView() creates the decor if needed; Window.getInsetsController() NPEs on API 30 when
+            // called before setContentView (seen on Nvidia Shield, Android 11).
+            WindowInsetsController c = w.getDecorView().getWindowInsetsController();
             if (c != null) {
                 c.hide(WindowInsets.Type.systemBars());
                 c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
@@ -254,8 +256,8 @@ public final class OutputController implements DisplayManager.DisplayListener {
             super.onCreate(b);
             Window w = getWindow();
             w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
-            hideSystemBars(w);
             setContentView(factory.create(getContext()));
+            hideSystemBars(w);
         }
 
         void applyMode(float hz) { applyDisplayMode(getWindow(), getDisplay(), hz); }
