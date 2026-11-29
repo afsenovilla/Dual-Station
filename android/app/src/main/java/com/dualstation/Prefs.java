@@ -29,6 +29,8 @@ public final class Prefs {
     public boolean fastBoot() { return sp.getBoolean("fast_boot", false); }
     /** "auto", "device" or "name:<display name>". */
     public String outputDisplay() { return sp.getString("output_display", "auto"); }
+    /** Let the app change the HDMI resolution/refresh rate (only when the current one is not already 1080p at ~the right Hz). */
+    public boolean switchHdmiMode() { return sp.getBoolean("switch_hdmi_mode", true); }
     public boolean checkUpdates() { return sp.getBoolean("check_updates", true); }
     public boolean includeBetas() { return sp.getBoolean("include_betas", true); }
     public String gamesTree() { return sp.getString("games_tree", null); }

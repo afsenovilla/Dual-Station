@@ -213,6 +213,13 @@ public final class OutputController implements DisplayManager.DisplayListener {
      * input, so a 4K output (typical on Nvidia Shield) must be switched down while playing.
      */
     public static void applyDisplayMode(Window w, Display d, float hz) {
+        // Never switch HDMI modes needlessly: some firmwares handle a mode switch badly (a Shield rebooted).
+        // Already 1080p and within 0.5 Hz (59.94 vs 60, 50 vs 50) -> leave the display alone.
+        Display.Mode cur = d.getMode();
+        int cw = Math.max(cur.getPhysicalWidth(), cur.getPhysicalHeight());
+        int ch = Math.min(cur.getPhysicalWidth(), cur.getPhysicalHeight());
+        if (cw == OUT_W && ch == OUT_H && Math.abs(cur.getRefreshRate() - hz) < 0.5f) return;
+        if (!new Prefs(w.getContext()).switchHdmiMode()) return;
         Display.Mode best = null;
         float bestScore = Float.MAX_VALUE;
         for (Display.Mode m : d.getSupportedModes()) {
