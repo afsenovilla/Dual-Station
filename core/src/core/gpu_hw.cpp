@@ -735,6 +735,9 @@ void GPU_HW::LoadVertices()
             FlushRender();
             OnStereoDepthArrived();
             m_stereo_right_stale = false;
+            // FlushRender() unmapped the vertex buffer that was reserved for this command: map it again
+            // (same as SetBatchDepthBuffer does), or the vertex copy below writes through a null pointer.
+            EnsureVertexBufferSpaceForCurrentCommand();
           }
         }
       }

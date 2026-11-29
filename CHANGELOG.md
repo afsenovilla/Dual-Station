@@ -24,6 +24,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
   resto por defecto de SwanStation (sin PGXP), para descartar que un fallo venga de las opciones de Dual-Station.
 
 ### Corregido
+- **Cierre (SIGSEGV) al dibujar el primer polígono 3D** con el modo Lado a lado 3D (Kula World justo tras el
+  aviso de copyright, basura en Tombi!): al resincronizar el ojo derecho se vaciaba el lote de vértices y no
+  se volvía a reservar espacio para el polígono en curso (`GPU_HW::LoadVertices`, escritura en puntero nulo).
 - Las opciones del núcleo de una partida anterior ya no se arrastran a la siguiente.
 - El informe de cierre incluye un **código QR** con el informe comprimido: basta una foto de la tele para
   enviarlo (`tools/readqr.py` lo descodifica).
