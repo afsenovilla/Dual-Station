@@ -43,10 +43,26 @@ Por qué esta base:
 
 Todo el proyecto es GPL-3.0 (ver `LICENSE`).
 
+## Descargar
+
+Las versiones están en **[Releases](https://github.com/afsenovilla/Dual-Station/releases)**:
+- Cada push a una rama de desarrollo publica una **beta** (pre-release) `vX.Y.Z-beta.N`, con el APK
+  `Dual-Station-…-arm64.apk` adjunto.
+- Una etiqueta `vX.Y.Z` publica una versión estable.
+
+Todas se firman con la misma clave, así que cada APK se instala encima del anterior sin perder estados ni
+tarjetas de memoria.
+
+> **Clave de firma.** Por defecto se usa una clave de desarrollo **pública**
+> (`android/app/dualstation-dev.keystore`, contraseña `dualstation`), pensada para instalar en tus propios
+> dispositivos. Para usar una clave privada, crea en el repositorio los secretos `DS_KEYSTORE_BASE64` (el
+> keystore en base64), `DS_KEYSTORE_PASSWORD`, `DS_KEY_ALIAS` y `DS_KEY_PASSWORD`, y CI la usará
+> automáticamente. Al cambiar de clave hay que desinstalar la versión anterior una vez.
+
 ## Compilar
 
-El APK lo compila GitHub Actions en cada push (`.github/workflows/build.yml`) y lo deja como artefacto
-`dual-station-apk` en la pestaña *Actions*. Está firmado con la clave de depuración para instalarlo directamente.
+El APK lo compila GitHub Actions (`.github/workflows/build.yml`), que también deja el artefacto
+`dual-station-apk` en cada ejecución.
 
 En local hacen falta el SDK de Android, el NDK r27 y CMake 3.22:
 
