@@ -30,7 +30,7 @@
     </PreferenceCategory>
     <PreferenceCategory app:title="Actualizaciones">
         <SwitchPreferenceCompat app:key="check_updates" app:title="Avisar de versiones nuevas" app:defaultValue="true"
-            app:summary="Al abrir la app, como mucho cada 6 horas"/>
+            app:summary="Cada vez que se abre la app"/>
         <SwitchPreferenceCompat app:key="include_betas" app:title="Incluir betas" app:defaultValue="true"/>
         <Preference app:key="check_now" app:title="Buscar actualizaciones ahora"/>
     </PreferenceCategory>

@@ -103,13 +103,18 @@ public final class DualStationApp extends Application {
 
         TextView tv = new TextView(a);
         tv.setText(text);
-        tv.setTextIsSelectable(true);
+        // Selectable text grabs the D-pad (cursor movement) on Android TV; there the ScrollView takes focus instead,
+        // so up/down scrolls the report and moving past its end reaches the buttons.
+        boolean dpad = MainActivity.isTv(a);
+        tv.setTextIsSelectable(!dpad);
         tv.setTextSize(12);
         tv.setPadding(32, 24, 32, 24);
         ScrollView sv = new ScrollView(a);
         sv.addView(tv);
+        sv.setFocusable(true);
+        sv.setFocusableInTouchMode(false);
         final String report = text;
-        new AlertDialog.Builder(a)
+        final AlertDialog dlg = new AlertDialog.Builder(a)
                 .setTitle(R.string.crash_title)
                 .setView(sv)
                 .setPositiveButton(R.string.crash_share, (d, w) -> {
@@ -121,6 +126,12 @@ public final class DualStationApp extends Application {
                     } catch (Exception ignored) {}
                 })
                 .setNegativeButton(R.string.crash_close, null)
-                .show();
+                .create();
+        dlg.setOnShowListener(d -> {
+            // Start on "Share" so a remote/pad can act immediately; up goes back to the report to scroll it.
+            android.widget.Button share = dlg.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (share != null) share.requestFocus();
+        });
+        dlg.show();
     }
 }

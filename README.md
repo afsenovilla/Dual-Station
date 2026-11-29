@@ -50,7 +50,7 @@ Las versiones están en **[Releases](https://github.com/afsenovilla/Dual-Station
   `Dual-Station-…-arm64.apk` adjunto.
 - Una etiqueta `vX.Y.Z` publica una versión estable. Numeración y historial en [CHANGELOG.md](CHANGELOG.md).
 
-La app **avisa sola de las versiones nuevas**: al abrirla consulta Releases (como mucho cada 6 horas) y, si
+La app **avisa sola de las versiones nuevas**: al abrirla consulta Releases (cada vez que la abres, como mucho una vez cada 10 minutos) y, si
 hay una compilación más reciente, ofrece descargarla e instalarla desde la propia app. La primera vez Android
 pide permitir "instalar apps desconocidas" desde Dual-Station. En Ajustes → Actualizaciones se puede desactivar
 el aviso, excluir las betas o buscar a mano.

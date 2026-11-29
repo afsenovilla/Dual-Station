@@ -38,7 +38,8 @@ public final class UpdateChecker {
     private static final String TAG = "DualStation";
     private static final String API = "https://api.github.com/repos/afsenovilla/Dual-Station/releases?per_page=10";
     private static final String ACTION_INSTALL = "com.dualstation.INSTALL_STATUS";
-    private static final long MIN_INTERVAL_MS = 6 * 3600 * 1000L;
+    // Every launch, but not more than once every 10 minutes (GitHub's anonymous API limit is 60 requests/hour).
+    private static final long MIN_INTERVAL_MS = 10 * 60 * 1000L;
     private static final Pattern CODE = Pattern.compile("versionCode:\\s*(\\d+)");
 
     private static final class Release {
@@ -53,7 +54,6 @@ public final class UpdateChecker {
         if (!p.checkUpdates()) return;
         long last = p.raw().getLong("update_last_check", 0);
         if (System.currentTimeMillis() - last < MIN_INTERVAL_MS) return;
-        p.raw().edit().putLong("update_last_check", System.currentTimeMillis()).apply();
         check(a, false);
     }
 
@@ -94,6 +94,8 @@ public final class UpdateChecker {
                 error = e.toString();
                 Log.w(TAG, "Update check failed: " + e);
             }
+            if (error == null) // only a successful check counts for the interval
+                new Prefs(a).raw().edit().putLong("update_last_check", System.currentTimeMillis()).apply();
             final Release found = best;
             final String err = error;
             a.runOnUiThread(() -> {

@@ -20,6 +20,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Ajuste **Salida → Pantalla de salida**: automática, pantalla del dispositivo o una pantalla concreta.
 
 ### Corregido
+- El aviso de versión nueva ahora comprueba cada vez que se abre la app (antes, como mucho cada 6 horas, y
+  contaba también las comprobaciones fallidas).
+- El diálogo del informe de cierre se maneja con la cruceta en Android TV.
 - Android 11 (Nvidia Shield): la app se cerraba al abrir el patrón 3D o un juego (NullPointerException en
   `Window.getInsetsController()` llamado antes de `setContentView`).
 - AYN Thor: la segunda pantalla de la consola también es una pantalla de "presentación" y podía elegirse
