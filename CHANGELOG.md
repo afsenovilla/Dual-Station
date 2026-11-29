@@ -14,6 +14,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 ## [Sin publicar]
 
 ### Añadido
+- El informe de cierre incluye un **código QR** con el informe comprimido: basta una foto de la tele para
+  enviarlo (`tools/readqr.py` lo descodifica).
 - Los atajos del mando se ven en la app: entrada «Atajos del mando» en el menú de pausa y recordatorio
   «Select + Start: menú y atajos» al empezar.
 - **Carpeta de BIOS**: se elige una carpeta y se usa automáticamente la BIOS de la región de cada juego

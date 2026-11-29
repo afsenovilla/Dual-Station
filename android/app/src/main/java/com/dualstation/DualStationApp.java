@@ -84,6 +84,26 @@ public final class DualStationApp extends Application {
         return b.toString();
     }
 
+    /** Black-on-white QR, quiet zone included, nearest-neighbour scaled (sharp edges for cameras). */
+    static android.graphics.Bitmap qrBitmap(String payload) {
+        try {
+            java.util.Map<com.google.zxing.EncodeHintType, Object> h = new java.util.HashMap<>();
+            h.put(com.google.zxing.EncodeHintType.ERROR_CORRECTION, com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.L);
+            h.put(com.google.zxing.EncodeHintType.MARGIN, 4);
+            com.google.zxing.common.BitMatrix m = new com.google.zxing.qrcode.QRCodeWriter()
+                    .encode(payload, com.google.zxing.BarcodeFormat.QR_CODE, 0, 0, h);
+            int n = m.getWidth(), scale = Math.max(1, 1024 / n), size = n * scale;
+            int[] px = new int[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    px[y * size + x] = m.get(x / scale, y / scale) ? 0xff000000 : 0xffffffff;
+            return android.graphics.Bitmap.createBitmap(px, size, size, android.graphics.Bitmap.Config.ARGB_8888);
+        } catch (Exception e) {
+            Log.w(TAG, "QR failed: " + e);
+            return null;
+        }
+    }
+
     /** Shows the report from the previous run, if any. Call from the launcher activity. */
     public static void showPendingCrash(Activity a) {
         File dir = a.getExternalFilesDir(null);
@@ -109,8 +129,30 @@ public final class DualStationApp extends Application {
         tv.setTextIsSelectable(!dpad);
         tv.setTextSize(12);
         tv.setPadding(32, 24, 32, 24);
+        // QR with the (compressed, trimmed) report: a photo of the TV is enough to send it.
+        android.widget.LinearLayout box = new android.widget.LinearLayout(a);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        android.graphics.Bitmap qr = qrBitmap(CrashQrPayload.encode(text));
+        if (qr != null) {
+            android.widget.ImageView iv = new android.widget.ImageView(a);
+            iv.setImageBitmap(qr);
+            iv.setAdjustViewBounds(true);
+            iv.setBackgroundColor(0xffffffff);
+            int side = (int) (Math.min(a.getResources().getDisplayMetrics().widthPixels,
+                    a.getResources().getDisplayMetrics().heightPixels) * 0.55f);
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(side, side);
+            lp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+            lp.topMargin = 16;
+            box.addView(iv, lp);
+            TextView hint = new TextView(a);
+            hint.setText(R.string.crash_qr_hint);
+            hint.setGravity(android.view.Gravity.CENTER);
+            hint.setPadding(32, 8, 32, 8);
+            box.addView(hint);
+        }
+        box.addView(tv);
         ScrollView sv = new ScrollView(a);
-        sv.addView(tv);
+        sv.addView(box);
         sv.setFocusable(true);
         sv.setFocusableInTouchMode(false);
         final String report = text;
