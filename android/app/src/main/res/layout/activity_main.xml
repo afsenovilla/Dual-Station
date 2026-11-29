@@ -11,6 +11,7 @@
         <Button android:id="@+id/btn_bios" style="@style/LibButton" android:text="@string/import_bios" android:nextFocusDown="@+id/games"/>
         <Button android:id="@+id/btn_calibration" style="@style/LibButton" android:text="@string/calibration" android:nextFocusDown="@+id/games"/>
         <Button android:id="@+id/btn_settings" style="@style/LibButton" android:text="@string/menu_settings" android:nextFocusDown="@+id/games"/>
+        <Button android:id="@+id/btn_diag" style="@style/LibButton" android:text="@string/diag_button" android:nextFocusDown="@+id/games"/>
     </LinearLayout>
     <TextView android:id="@+id/empty" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:text="@string/empty_library" android:textColor="#b0b0b8" android:textSize="@dimen/info_text" android:paddingTop="16dp"/>

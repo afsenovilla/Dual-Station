@@ -71,6 +71,8 @@ public final class MainActivity extends Activity {
         ((Button) findViewById(R.id.btn_folder)).setOnClickListener(v -> pickFolder());
         ((Button) findViewById(R.id.btn_bios)).setOnClickListener(v -> pickBios());
         ((Button) findViewById(R.id.btn_settings)).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        // Also after leaving a game that hung: the log buffer keeps its last lines.
+        ((Button) findViewById(R.id.btn_diag)).setOnClickListener(v -> DiagReport.show(this, null, false));
         ((Button) findViewById(R.id.btn_calibration)).setOnClickListener(v ->
                 startActivity(new Intent(this, EmulationActivity.class).putExtra(EmulationActivity.EXTRA_CALIBRATION, true)));
         refresh();

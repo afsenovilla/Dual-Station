@@ -14,7 +14,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 ## [Sin publicar]
 
 ### Añadido
-- **Informe de diagnóstico** en el menú de pausa: registro reciente del núcleo y del frontend, ajustes, BIOS y
+- **Informe de diagnóstico** en el menú de pausa y como botón «Diagnóstico» en la biblioteca: registro reciente del núcleo y del frontend, ajustes, BIOS y
   juego, como QR y texto, para cuelgues o fallos que no cierran la app.
 - **Modo compatible (sin 3D)** en Ajustes → Sistema: solo las opciones imprescindibles del frontend y el
   resto por defecto de SwanStation (sin PGXP), para descartar que un fallo venga de las opciones de Dual-Station.
