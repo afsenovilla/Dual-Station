@@ -53,6 +53,7 @@ public final class OutputController implements DisplayManager.DisplayListener {
     }
 
     public void start() {
+        for (Display d : dm.getDisplays()) bootDisplays.add(d.getDisplayId());
         dm.registerDisplayListener(this, handler);
         update();
     }
@@ -76,12 +77,82 @@ public final class OutputController implements DisplayManager.DisplayListener {
     /** On Android TV the built-in display *is* the HDMI output, so it gets the 1080p mode too. */
     private boolean localIsTv() { return MainActivity.isTv(activity); }
 
+    // ------------------------------------------------------------------ output display selection
+    /** Displays present when this controller started (built-in panels); hot-plugged ones are not in here. */
+    private final java.util.Set<Integer> bootDisplays = new java.util.HashSet<>();
+    private final java.util.Set<Integer> hotAdded = new java.util.HashSet<>();
+
+    /** "id #2 'HDMI Screen' 1920x1080@60.0 flags=0x…" for logs, crash reports and the settings list. */
+    public static String describe(Display d) {
+        Display.Mode m = d.getMode();
+        return String.format(java.util.Locale.ROOT, "#%d '%s' %dx%d@%.1f flags=0x%x%s", d.getDisplayId(), d.getName(),
+                m.getPhysicalWidth(), m.getPhysicalHeight(), m.getRefreshRate(), d.getFlags(),
+                d.getDisplayId() == Display.DEFAULT_DISPLAY ? " (default)" : "");
+    }
+
+    static boolean nameLooksExternal(String n) {
+        n = n == null ? "" : n.toLowerCase(java.util.Locale.ROOT);
+        return n.contains("hdmi") || n.contains("displayport") || n.contains(" dp") || n.startsWith("dp")
+                || n.contains("usb") || n.contains("external") || n.contains("externa") || n.contains("wifi")
+                || n.contains("cast") || n.contains("miracast");
+    }
+
+    static boolean nameLooksInternal(String n) {
+        n = n == null ? "" : n.toLowerCase(java.util.Locale.ROOT);
+        return n.contains("built-in") || n.contains("builtin") || n.contains("internal") || n.contains("interna")
+                || n.contains("secondary") || n.contains("sub") || n.contains("dsi") || n.contains("lcd")
+                || n.contains("panel");
+    }
+
+    /** True for TV-like modes: 16:9 (±3%) and at least 1280x720. The Thor's lower panel (1240x1080) is not. */
+    static boolean modeLooksTv(Display d) {
+        for (Display.Mode m : d.getSupportedModes()) {
+            int w = Math.max(m.getPhysicalWidth(), m.getPhysicalHeight());
+            int h = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
+            if (w >= 1280 && h >= 720 && Math.abs((float) w / h - 16f / 9f) < 0.06f) return true;
+        }
+        return false;
+    }
+
+    /** Non-default displays the app may present on. */
+    public static java.util.List<Display> candidates(DisplayManager dm) {
+        java.util.List<Display> out = new java.util.ArrayList<>();
+        for (Display d : dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION))
+            if (d.getDisplayId() != Display.DEFAULT_DISPLAY && d.isValid()) out.add(d);
+        return out;
+    }
+
+    /**
+     * Picks the output. Setting "output_display": "device" = never external; "name:&lt;name&gt;" = that display
+     * when connected (else the device); "auto" = the display that most looks like HDMI. On the AYN Thor the
+     * console's own second screen is also a presentation display, so in auto mode a display is only chosen if
+     * its name says HDMI/DP/USB/external, or it was hot-plugged while running, or it has a 16:9 TV mode and
+     * a name that doesn't say built-in. Ties go to hot-plugged, then larger.
+     */
     private Display findExternal() {
-        Display[] ds = dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
-        for (Display d : ds)
-            if (d.getDisplayId() != Display.DEFAULT_DISPLAY && d.isValid())
-                return d;
-        return null;
+        String choice = new Prefs(activity).outputDisplay();
+        java.util.List<Display> ds = candidates(dm);
+        if ("device".equals(choice)) return null;
+        if (choice.startsWith("name:")) {
+            String want = choice.substring(5);
+            for (Display d : ds) if (want.equals(d.getName())) return d;
+            return null;
+        }
+        Display best = null;
+        int bestScore = 0;
+        for (Display d : ds) {
+            boolean ext = nameLooksExternal(d.getName());
+            boolean hot = hotAdded.contains(d.getDisplayId());
+            boolean tv = modeLooksTv(d) && !nameLooksInternal(d.getName());
+            if (!ext && !hot && !tv) continue;
+            int score = (ext ? 100 : 0) + (hot ? 50 : 0) + (tv ? 20 : 0);
+            Display.Mode m = d.getMode();
+            score += Math.min(9, m.getPhysicalWidth() * m.getPhysicalHeight() / 1000000);
+            if (score > bestScore) { bestScore = score; best = d; }
+        }
+        android.util.Log.i("DualStation", "Output display: " + (best != null ? describe(best) : "device")
+                + " (choice=" + choice + ", candidates=" + ds.size() + ")");
+        return best;
     }
 
     private void update() {
@@ -99,8 +170,13 @@ public final class OutputController implements DisplayManager.DisplayListener {
                 localPlaceholder.setVisibility(View.VISIBLE);
                 factory.onTargetChanged(true, ext);
                 return;
-            } catch (WindowManager.InvalidDisplayException e) {
+            } catch (RuntimeException e) {
+                // InvalidDisplayException, or anything else the display/window setup throws:
+                // fall back to the device screen instead of crashing.
+                android.util.Log.e("DualStation", "Presentation on " + describe(ext) + " failed", e);
+                try { presentation.dismiss(); } catch (RuntimeException ignored) {}
                 presentation = null;
+                factory.destroyed();
             }
         }
         localContent = factory.create(activity);
@@ -125,8 +201,11 @@ public final class OutputController implements DisplayManager.DisplayListener {
         }
     }
 
-    @Override public void onDisplayAdded(int id) { update(); }
-    @Override public void onDisplayRemoved(int id) { update(); }
+    @Override public void onDisplayAdded(int id) { if (!bootDisplays.contains(id)) hotAdded.add(id); update(); }
+    @Override public void onDisplayRemoved(int id) { hotAdded.remove(id); update(); }
+
+    /** Re-evaluates the output (e.g. after the output display setting changed). */
+    public void refresh() { update(); }
     @Override public void onDisplayChanged(int id) {}
 
     /**

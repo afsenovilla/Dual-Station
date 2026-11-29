@@ -13,6 +13,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+### Añadido
+- Informe de cierres: las excepciones Java se guardan en `Android/data/com.dualstation/files/crash.txt`
+  (traza completa con causas, versión, dispositivo y pantallas) y se muestran al abrir la app con un botón
+  para compartirlas.
+- Ajuste **Salida → Pantalla de salida**: automática, pantalla del dispositivo o una pantalla concreta.
+
+### Corregido
+- AYN Thor: la segunda pantalla de la consola también es una pantalla de "presentación" y podía elegirse
+  en lugar del HDMI. En modo automático solo se usa una pantalla si se llama HDMI/DP/USB/externa, si se ha
+  conectado con la app abierta o si tiene un modo 16:9 de TV sin nombre de pantalla interna.
+- Un fallo al abrir la imagen en la pantalla externa ya no cierra la app: se registra y se usa la pantalla
+  del dispositivo.
+
 ## 0.1.0 (betas)
 
 ### Añadido

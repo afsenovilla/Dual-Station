@@ -16,6 +16,11 @@
            />
         <SwitchPreferenceCompat app:key="swap_eyes" app:title="Intercambiar ojos" app:defaultValue="false"/>
     </PreferenceCategory>
+    <PreferenceCategory app:title="Salida">
+        <ListPreference app:key="output_display" app:title="Pantalla de salida" app:defaultValue="auto"
+            app:entries="@array/display_default_names" app:entryValues="@array/display_default_values"
+            app:useSimpleSummaryProvider="true"/>
+    </PreferenceCategory>
     <PreferenceCategory app:title="Imagen">
         <SwitchPreferenceCompat app:key="widescreen" app:title="Panorámico 16:9 (hack de pantalla ancha)" app:defaultValue="false"
             app:summary="Se aplica al iniciar el juego"/>

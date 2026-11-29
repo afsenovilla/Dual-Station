@@ -19,6 +19,20 @@
     <string name="update_none">Ya tienes la última versión</string>
     <string name="update_error">No se pudo comprobar o instalar la actualización</string>
     <string name="installed_version">Versión instalada: %1$s</string>
+    <string name="crash_title">La app se cerró la última vez</string>
+    <string name="crash_share">Compartir informe</string>
+    <string name="crash_close">Cerrar</string>
+    <string name="display_auto">Automática (HDMI si está conectado)</string>
+    <string name="display_device">Pantalla del dispositivo</string>
+    <string name="display_disconnected">(no conectada)</string>
+    <string-array name="display_default_names">
+        <item>Automática (HDMI si está conectado)</item>
+        <item>Pantalla del dispositivo</item>
+    </string-array>
+    <string-array name="display_default_values">
+        <item>auto</item>
+        <item>device</item>
+    </string-array>
     <string name="separation">Separación</string>
     <string name="intensity">Intensidad</string>
     <string name="convergence">Convergencia</string>

@@ -11,7 +11,7 @@
     <uses-feature android:name="android.software.leanback" android:required="false"/>
     <uses-feature android:name="android.hardware.gamepad" android:required="false"/>
 
-    <application android:label="@string/app_name" android:icon="@drawable/ic_launcher"
+    <application android:name=".DualStationApp" android:label="@string/app_name" android:icon="@drawable/ic_launcher"
         android:banner="@drawable/banner" android:theme="@style/AppTheme"
         android:allowBackup="false" android:requestLegacyExternalStorage="true" android:extractNativeLibs="false">
         <activity android:name=".MainActivity" android:exported="true">

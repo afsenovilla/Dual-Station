@@ -74,6 +74,7 @@ public final class MainActivity extends Activity {
         ((Button) findViewById(R.id.btn_calibration)).setOnClickListener(v ->
                 startActivity(new Intent(this, EmulationActivity.class).putExtra(EmulationActivity.EXTRA_CALIBRATION, true)));
         refresh();
+        DualStationApp.showPendingCrash(this);
         UpdateChecker.checkInBackground(this);
         // D-pad: start on the game list if there is something in it, otherwise on "Games folder".
         (games.isEmpty() ? findViewById(R.id.btn_folder) : list).requestFocus();

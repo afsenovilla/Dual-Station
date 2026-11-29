@@ -27,6 +27,8 @@ public final class Prefs {
     public String resolutionScale() { return sp.getString("resolution_scale", "3"); }
     public boolean pal50Hz() { return sp.getBoolean("pal_50hz", true); }
     public boolean fastBoot() { return sp.getBoolean("fast_boot", false); }
+    /** "auto", "device" or "name:<display name>". */
+    public String outputDisplay() { return sp.getString("output_display", "auto"); }
     public boolean checkUpdates() { return sp.getBoolean("check_updates", true); }
     public boolean includeBetas() { return sp.getBoolean("include_betas", true); }
     public String gamesTree() { return sp.getString("games_tree", null); }

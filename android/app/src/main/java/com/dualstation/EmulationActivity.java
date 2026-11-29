@@ -112,6 +112,7 @@ public final class EmulationActivity extends Activity implements OutputControlle
         super.onResume();
         OutputController.hideSystemBars(getWindow());
         refreshOutputConfig(); // settings may have changed in SettingsActivity
+        if (output != null) output.refresh(); // output display setting may have changed
         if (running) NativeLib.setPaused(false);
     }
 
