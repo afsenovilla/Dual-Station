@@ -90,7 +90,7 @@ std::optional<uint32_t> FindDiskImage(const HostInterface::DiskControlInfo& info
 #endif
 
 // Dual-Station: direct stereo control for the Android frontend (hot-adjustable, no core option round trip).
-RETRO_API void dualstation_set_stereo(int enabled, int swap_eyes, float separation, float intensity, float convergence)
+extern "C" RETRO_API void dualstation_set_stereo(int enabled, int swap_eyes, float separation, float intensity, float convergence)
 {
   g_stereo.enabled = (enabled != 0);
   g_stereo.swap_eyes = (swap_eyes != 0);
