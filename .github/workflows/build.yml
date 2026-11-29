@@ -28,10 +28,10 @@ jobs:
   android:
     runs-on: ubuntu-24.04
     needs: host-checks
-    env:
-      BASE_VERSION: 0.1.0
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tags + history for the release notes
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -41,6 +41,7 @@ jobs:
       - name: Version
         id: ver
         run: |
+          BASE_VERSION=$(tr -d ' \n' < VERSION)
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             name="${GITHUB_REF_NAME#v}"; pre=false
           else
@@ -87,14 +88,22 @@ jobs:
           PRE: ${{ steps.ver.outputs.prerelease }}
         run: |
           tag="v$NAME"
-          notes=$(printf '%s\n\nRama: `%s` · commit %s\n\n%s\n\nversionCode: %s' \
-            "$( [ "$PRE" = true ] && echo '**Beta de desarrollo** (pre-release, sin probar en hardware)' || echo 'Versión estable' )" \
-            "$GITHUB_REF_NAME" "${GITHUB_SHA::7}" \
-            "$(git log -1 --format='%B' | sed '/^Co-Authored-By:/d;/^Claude-Session:/d')" "$GITHUB_RUN_NUMBER")
+          prev=$(git tag --list 'v*' --sort=-creatordate | grep -vx "$tag" | head -1 || true)
+          range="${prev:+$prev..}$GITHUB_SHA"
+          {
+            if [ "$PRE" = true ]; then echo '**Beta de desarrollo** (pre-release).'; else echo '**Versión estable.**'; fi
+            echo
+            echo "Rama \`$GITHUB_REF_NAME\` · commit ${GITHUB_SHA::7}${prev:+ · cambios desde $prev}"
+            echo
+            echo '### Cambios'
+            git log --no-merges --format='- %s' "$range" | head -50
+            echo
+            echo "versionCode: $GITHUB_RUN_NUMBER"
+          } > "$RUNNER_TEMP/notes.md"
           flags=()
           [ "$PRE" = true ] && flags+=(--prerelease --latest=false)
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" dist/*.apk --clobber
           else
-            gh release create "$tag" dist/*.apk --target "$GITHUB_SHA" --title "Dual-Station $NAME" --notes "$notes" "${flags[@]}"
+            gh release create "$tag" dist/*.apk --target "$GITHUB_SHA" --title "Dual-Station $NAME" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
           fi
