@@ -58,7 +58,7 @@ public final class SbsOverlay extends FrameLayout {
         place(right, 3 * w / 4, h, sbs);
     }
 
-    private static void place(View v, int cx, int h, boolean squeeze) {
+    private static void place(TextView v, int cx, int h, boolean squeeze) {
         int vw = v.getMeasuredWidth(), vh = v.getMeasuredHeight();
         int top = h - vh - h / 10;
         v.layout(cx - vw / 2, top, cx - vw / 2 + vw, top + vh);
