@@ -85,8 +85,11 @@ Solo arm64-v8a (AYN Thor, Nvidia Shield).
    `.chd`, `.pbp`, `.iso`, `.m3u`. No hace falta el permiso de "acceso a todos los archivos": cada archivo de
    la carpeta se abre por SAF y se pasa al core con un enlace a su descriptor, así que un `.cue` encuentra sus
    pistas `.bin`.
-2. **Importar BIOS**: copia `scph5500.bin` (JP), `scph5501.bin` (US) o `scph5502.bin` (EU) a la app. Sin BIOS
-   se usa OpenBIOS (incluido, menos compatible). No incluyas BIOS ni juegos en el repositorio.
+2. **Carpeta de BIOS**: elige la carpeta donde tienes las BIOS (`scph5500.bin` JP, `scph5501.bin` US,
+   `scph5502.bin` EU…). Dual-Station copia todas las que encuentre y, en cada arranque, el núcleo usa la de la
+   región del juego, reconociéndola por su firma y no por el nombre. Las BIOS que añadas después se recogen al
+   abrir la app. Sin BIOS se usa OpenBIOS (incluida), mucho menos compatible. No incluyas BIOS ni juegos en el
+   repositorio.
 3. Elige un juego. Las tarjetas de memoria se guardan solas (una por juego) en
    `Android/data/com.dualstation/files/saves/`, y los estados en `.../files/states/`.
 

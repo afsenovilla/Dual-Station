@@ -14,6 +14,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 ## [Sin publicar]
 
 ### Añadido
+- **Carpeta de BIOS**: se elige una carpeta y se usa automáticamente la BIOS de la región de cada juego
+  (detección por firma del núcleo). Las BIOS nuevas de la carpeta se recogen al abrir la app.
 - Informe de cierres: las excepciones Java se guardan en `Android/data/com.dualstation/files/crash.txt`
   (traza completa con causas, versión, dispositivo y pantallas) y se muestran al abrir la app con un botón
   para compartirlas.

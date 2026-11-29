@@ -2,9 +2,10 @@
 <resources>
     <string name="app_name">Dual-Station</string>
     <string name="pick_folder">Carpeta de juegos</string>
-    <string name="import_bios">Importar BIOS</string>
+    <string name="import_bios">Carpeta de BIOS</string>
+    <string name="bios_found">%1$d BIOS encontradas en la carpeta. Se usará la de la región de cada juego.</string>
     <string name="calibration">Patrón 3D</string>
-    <string name="empty_library">Elige la carpeta donde tienes tus juegos (.cue/.bin, .chd, .pbp, .iso). Importa también la BIOS (scph5501.bin, scph5502.bin, scph5500.bin…); sin ella se usa OpenBIOS, menos compatible.</string>
+    <string name="empty_library">Elige la carpeta donde tienes tus juegos (.cue/.bin, .chd, .pbp, .iso). Elige también la carpeta donde tienes las BIOS: se usará automáticamente la de la región de cada juego (JP, US o EU). Sin BIOS se usa OpenBIOS, mucho menos compatible.</string>
     <string name="library_info">%1$d juegos · %2$d archivos de BIOS</string>
     <string name="bios_imported">%1$d archivos de BIOS importados</string>
     <string name="load_failed">No se pudo cargar el juego (¿falta la BIOS o el formato no es compatible?)</string>

@@ -31,6 +31,11 @@ public final class Prefs {
     public String outputDisplay() { return sp.getString("output_display", "auto"); }
     /** Let the app change the HDMI resolution/refresh rate (only when the current one is not already 1080p at ~the right Hz). */
     public boolean switchHdmiMode() { return sp.getBoolean("switch_hdmi_mode", true); }
+    /** BIOS folder: plain path (TV browser) or SAF tree; setting one clears the other. */
+    public String biosPath() { return sp.getString("bios_path", null); }
+    public String biosTree() { return sp.getString("bios_tree", null); }
+    public void setBiosPath(String p) { sp.edit().putString("bios_path", p).putString("bios_tree", null).apply(); }
+    public void setBiosTree(String t) { sp.edit().putString("bios_tree", t).putString("bios_path", null).apply(); }
     public boolean checkUpdates() { return sp.getBoolean("check_updates", true); }
     public boolean includeBetas() { return sp.getBoolean("include_betas", true); }
     public String gamesTree() { return sp.getString("games_tree", null); }
@@ -66,6 +71,11 @@ public final class Prefs {
         // The core outputs square pixels; the 4:3 / 16:9 shape is applied by the compositor.
         NativeLib.setOption("swanstation_Display_AspectRatio", "PAR 1:1");
         NativeLib.setOption("swanstation_GPU_WidescreenHack", widescreen() ? "true" : "false");
+        // Empty BIOS paths = the core auto-detects the image matching the game's region in the system dir
+        // (falls back to the built-in OpenBIOS when there is none).
+        NativeLib.setOption("swanstation_BIOS_PathNTSCJ", "");
+        NativeLib.setOption("swanstation_BIOS_PathNTSCU", "");
+        NativeLib.setOption("swanstation_BIOS_PathPAL", "");
         NativeLib.setOption("swanstation_BIOS_PatchFastBoot", fastBoot() ? "true" : "false");
         NativeLib.setOption("swanstation_MemoryCards_Card1Type", "PerGameTitle");
     }

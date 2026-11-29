@@ -75,6 +75,7 @@ public final class MainActivity extends Activity {
                 startActivity(new Intent(this, EmulationActivity.class).putExtra(EmulationActivity.EXTRA_CALIBRATION, true)));
         refresh();
         DualStationApp.showPendingCrash(this);
+        syncBios(false); // pick up BIOS files added to the folder since last time
         UpdateChecker.checkInBackground(this);
         // D-pad: start on the game list if there is something in it, otherwise on "Games folder".
         (games.isEmpty() ? findViewById(R.id.btn_folder) : list).requestFocus();
@@ -108,17 +109,25 @@ public final class MainActivity extends Activity {
     }
 
     private void pickBios() {
-        if (hasSafPicker(Intent.ACTION_OPEN_DOCUMENT)) {
-            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-            startActivityForResult(i, REQ_BIOS);
+        if (hasSafPicker(Intent.ACTION_OPEN_DOCUMENT_TREE)) {
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQ_BIOS);
             return;
         }
-        withAllFilesAccess(() -> FileBrowser.show(this, getString(R.string.import_bios), false, f -> {
-            boolean ok = GameLauncher.importFile(this, Uri.fromFile(f), new File(getFilesDir(), "system"));
-            Toast.makeText(this, getString(R.string.bios_imported, ok ? 1 : 0), Toast.LENGTH_SHORT).show();
-            refresh();
+        withAllFilesAccess(() -> FileBrowser.show(this, getString(R.string.import_bios), true, dir -> {
+            prefs.setBiosPath(dir.getAbsolutePath());
+            syncBios(true);
         }));
+    }
+
+    /** Copies the BIOS images of the chosen folder (in the background) and reports how many it found. */
+    private void syncBios(boolean report) {
+        new Thread(() -> {
+            int n = BiosFolder.sync(this);
+            runOnUiThread(() -> {
+                if (report) Toast.makeText(this, getString(R.string.bios_found, n), Toast.LENGTH_LONG).show();
+                refresh();
+            });
+        }).start();
     }
 
     private boolean hasAllFilesAccess() {
@@ -161,17 +170,11 @@ public final class MainActivity extends Activity {
             prefs.setGamesTree(tree.toString());
             prefs.setGamesPath(null);
             refresh();
-        } else if (req == REQ_BIOS) {
-            File sys = new File(getFilesDir(), "system");
-            int ok = 0;
-            if (data.getClipData() != null) {
-                for (int i = 0; i < data.getClipData().getItemCount(); i++)
-                    if (GameLauncher.importFile(this, data.getClipData().getItemAt(i).getUri(), sys)) ok++;
-            } else if (data.getData() != null && GameLauncher.importFile(this, data.getData(), sys)) {
-                ok++;
-            }
-            Toast.makeText(this, getString(R.string.bios_imported, ok), Toast.LENGTH_SHORT).show();
-            refresh();
+        } else if (req == REQ_BIOS && data.getData() != null) {
+            Uri tree = data.getData();
+            getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            prefs.setBiosTree(tree.toString());
+            syncBios(true);
         }
     }
 
@@ -192,8 +195,7 @@ public final class MainActivity extends Activity {
         adapter.clear();
         adapter.addAll(names);
 
-        File[] bios = new File(getFilesDir(), "system").listFiles();
-        int nb = bios == null ? 0 : bios.length;
+        int nb = BiosFolder.installed(this);
         info.setText(getString(R.string.library_info, games.size(), nb));
         findViewById(R.id.empty).setVisibility(games.isEmpty() ? View.VISIBLE : View.GONE);
     }
