@@ -55,7 +55,9 @@ if(MSVC)
 endif()
 
 # COMDAT folding/remove unused functions.
-set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE} /OPT:REF /OPT:ICF")
+if(MSVC)
+  set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE} /OPT:REF /OPT:ICF")
+endif()
 
 # Enable LTO/LTCG on Release builds.
 if(CMAKE_BUILD_TYPE MATCHES "Release")

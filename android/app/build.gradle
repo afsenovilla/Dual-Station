@@ -17,6 +17,7 @@ android {
         externalNativeBuild {
             cmake {
                 arguments '-DANDROID_STL=c++_shared', '-DCMAKE_BUILD_TYPE=Release'
+                targets 'dualstation', 'swanstation_libretro'
             }
         }
     }
