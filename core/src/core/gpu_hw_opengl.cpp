@@ -2428,7 +2428,11 @@ void GPU_HW_OpenGL::SetStereoUniform(const GL::Program* prog)
     return;
 
   // x: signed max shift in native pixels, y: convergence as PGXP W (SZ / 32768), z/w: clamp of (1 - conv / w).
-  const float shift = m_stereo_eye * g_stereo.separation * g_stereo.intensity;
+  // As in the 3DS reference (Tombi-Decomp port2/n3ds/pica_c3d.c): only draws into a screen-sized drawing area get
+  // disparity. Small drawing areas are off-screen render-to-texture passes whose result is sampled later by
+  // geometry that is itself shifted; shifting them too would double the disparity or tear the texture.
+  const bool screen_area = (m_drawing_area.GetWidth() >= STEREO_MIN_AREA_W && m_drawing_area.GetHeight() >= STEREO_MIN_AREA_H);
+  const float shift = screen_area ? m_stereo_eye * g_stereo.separation * g_stereo.intensity : 0.0f;
   glUniform4f(m_stereo_uniform_loc, shift, std::max(g_stereo.convergence, 1.0f) / 32768.0f, STEREO_MIN_FACTOR,
               STEREO_MAX_FACTOR);
 }

@@ -6,13 +6,13 @@
             app:entries="@array/output_mode_names" app:entryValues="@array/output_mode_values"
             app:useSimpleSummaryProvider="true"/>
         <SeekBarPreference app:key="separation_x100" app:title="Separación (centésimas de píxel PSX por ojo)"
-            app:min="0" android:max="800" app:defaultValue="150" app:showSeekBarValue="true"
+            app:min="0" android:max="800" app:defaultValue="300" app:showSeekBarValue="true"
            />
         <SeekBarPreference app:key="intensity_pct" app:title="Intensidad (%)"
             app:min="0" android:max="300" app:defaultValue="100" app:showSeekBarValue="true"
            />
         <SeekBarPreference app:key="convergence" app:title="Convergencia (profundidad del plano de pantalla, unidades SZ del GTE)"
-            app:min="250" android:max="20000" app:defaultValue="3000" app:showSeekBarValue="true"
+            app:min="250" android:max="20000" app:defaultValue="1000" app:showSeekBarValue="true"
            />
         <SwitchPreferenceCompat app:key="swap_eyes" app:title="Intercambiar ojos" app:defaultValue="false"/>
     </PreferenceCategory>

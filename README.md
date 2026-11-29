@@ -89,7 +89,7 @@ Si pulsas Select y lo sueltas sin otro botón, el juego recibe un Select normal.
 ### Ajustes 3D
 
 - **Separación**: desplazamiento máximo de cada ojo, en píxeles nativos de PSX, para algo en el infinito.
-  1,5 por defecto (unos 3 px de disparidad total sobre 320, ~1 % del ancho).
+  3 por defecto (6 px de disparidad total sobre 320, ~2 % del ancho).
 - **Intensidad**: multiplicador `k` de la separación (100 % por defecto).
 - **Convergencia**: profundidad (en unidades SZ del GTE) que cae en el plano de la pantalla. Lo que está
   más cerca sale hacia fuera y lo que está más lejos se mete hacia dentro. Súbela si el personaje sale

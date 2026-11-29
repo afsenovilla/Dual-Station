@@ -20,9 +20,9 @@ public final class Prefs {
     public boolean stereoEnabled() { return outputMode() == NativeLib.OUTPUT_SBS_3D; }
     public boolean swapEyes() { return sp.getBoolean("swap_eyes", false); }
     /** Max per-eye shift in native PSX pixels (stored x100 as int for the SeekBar preference). */
-    public float separation() { return sp.getInt("separation_x100", 150) / 100f; }
+    public float separation() { return sp.getInt("separation_x100", 300) / 100f; }
     public float intensity() { return sp.getInt("intensity_pct", 100) / 100f; }
-    public float convergence() { return sp.getInt("convergence", 3000); }
+    public float convergence() { return sp.getInt("convergence", 1000); }
     public boolean widescreen() { return sp.getBoolean("widescreen", false); }
     public String resolutionScale() { return sp.getString("resolution_scale", "3"); }
     public boolean pal50Hz() { return sp.getBoolean("pal_50hz", true); }

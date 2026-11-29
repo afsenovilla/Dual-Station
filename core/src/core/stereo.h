@@ -15,21 +15,26 @@
 //    the left VRAM is copied to the right one (they're identical up to that
 //    point because all prior work had disparity 0) and dual rendering resumes.
 #pragma once
+#include <cstdint>
 
 struct StereoSettings
 {
   bool enabled = false;
   bool swap_eyes = false;
   // Max per-eye shift in native PSX pixels for a vertex at infinity.
-  float separation = 1.5f;
+  float separation = 3.0f;
   // Intensity multiplier ("k"); 1.0 = 100%. Hot-adjustable from the pad.
   float intensity = 1.0f;
   // Depth (in GTE SZ units, 0..65535) that lands on the screen plane.
-  float convergence = 3000.0f;
+  float convergence = 1000.0f;
 };
 
 extern StereoSettings g_stereo;
 
 // Clamp for (1 - conv / w) so vertices very close to the camera don't explode.
-static constexpr float STEREO_MIN_FACTOR = -1.5f;
+// -0.5 as in the 3DS reference: pop-out is capped at half the maximum depth shift (comfort).
+static constexpr float STEREO_MIN_FACTOR = -0.5f;
 static constexpr float STEREO_MAX_FACTOR = 1.0f;
+// Drawing areas smaller than this are treated as off-screen passes (no disparity); same bounds as the 3DS port.
+static constexpr uint32_t STEREO_MIN_AREA_W = 255;
+static constexpr uint32_t STEREO_MIN_AREA_H = 199;

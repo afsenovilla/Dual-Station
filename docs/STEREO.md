@@ -32,8 +32,12 @@ if (a_stereo_depth > 0.0 && u_stereo.x != 0.0) {
 Es la fórmula del encargo, `x_ojo = x ± sep·k·(1 − conv/w)`:
 - `w > conv`: factor positivo. El ojo derecho se desplaza a la derecha y el izquierdo a la izquierda
   (disparidad no cruzada), así que el objeto se ve detrás de la pantalla.
-- `w < conv`: factor negativo, y el objeto sale de la pantalla. Se limita a −1,5 para que lo pegado a la
-  cámara no se dispare.
+- `w < conv`: factor negativo, y el objeto sale de la pantalla. Se limita a −0,5, como `disp < -S*0.5` en la
+  versión para 3DS: lo que sale hacia fuera nunca supera la mitad de la separación máxima.
+- Solo se desplaza lo que se dibuja en un **área de dibujo del tamaño de la pantalla** (≥ 255×199, el mismo
+  criterio que `c3d_tris` en la versión para 3DS). Las áreas pequeñas son pasadas fuera de pantalla (reflejos,
+  texturas generadas). Su resultado lo muestrea después geometría que ya va desplazada, así que desplazarlas
+  también duplicaría la disparidad o rompería la textura.
 - El desplazamiento es simétrico (−s y +s), así que nada se sale por un borde más que por el otro. Lo más que
   se pierde por los bordes es `sep` píxeles nativos, lo que en la práctica equivale al `EYE_DX` de la versión
   para 3DS.
@@ -81,9 +85,21 @@ Esto es el equivalente de `port_stereo_flat` en la versión para 3DS.
 
 | Ajuste | Unidad | Por defecto |
 |---|---|---|
-| Separación | píxeles nativos PSX por ojo (en el infinito) | 1,5 |
+| Separación | píxeles nativos PSX por ojo (en el infinito) | 3 |
 | Intensidad (`k`) | % | 100 |
-| Convergencia | SZ del GTE (0–65535) | 3000 |
+| Convergencia | SZ del GTE (0–65535) | 1000 |
 
 En la mayoría de los juegos los objetos jugables están entre SZ ≈ 1000 y 8000. Habrá que ajustar la
 convergencia por juego, y en el futuro se podría guardar por juego.
+
+## Comparación con la versión de referencia para 3DS (`Tombi-Decomp/port2`)
+
+| Decisión | 3DS (Tombi) | Dual-Station | Motivo |
+|---|---|---|---|
+| Profundidad del vértice | Tabla hash (SX,SY) → SZ, rellenada desde `gte.c` | W de PGXP (la misma idea, ya integrada en el core) | — |
+| Fórmula | `S·k·(1 − zf/z)` solo en el ojo derecho, límite −S/2 | `±sep·k·(1 − conv/w)` simétrica, límite −0,5 | Simétrica: ningún borde pierde más que el otro, y no hace falta `EYE_DX` |
+| Recorte de bordes | Toda la imagen derecha se desplaza `EYE_DX` = 64 px | Desplazamiento simétrico (como mucho `sep` px por borde) | — |
+| Fotogramas planos | Menos de 64 vértices del GTE por tabla, así que no hay segunda pasada | Ningún polígono con profundidad, así que el ojo derecho queda obsoleto | Igual de eficaz; un umbral sería fácil de añadir |
+| Sprites y rectángulos | Disparidad según su posición en la tabla de ordenación (lo lejano primero), y una serie de sprites seguidos mantiene la del primero | Disparidad 0 (plano de pantalla) | Un emulador no sabe a qué tabla de ordenación pertenece cada paquete sin heurísticas por juego. Pendiente: se podría aproximar con la disparidad del último polígono 3D dibujado |
+| Áreas de dibujo pequeñas | Sin estéreo | Sin estéreo | Igual |
+| Valores por defecto | S = 16 px (ojo derecho), zf = 550 | 3 px por ojo (6 en total), conv = 1000 | La pantalla de 48" pide menos disparidad que la superior de la 3DS. zf = 550 es propio de Tombi |

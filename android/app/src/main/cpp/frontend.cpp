@@ -53,7 +53,7 @@ struct Stereo
 {
   bool enabled = true;
   bool swap = false;
-  float sep = 1.5f, k = 1.0f, conv = 3000.0f;
+  float sep = 3.0f, k = 1.0f, conv = 1000.0f;
 } g_stereo_cfg;
 
 // ------------------------------------------------------------------------------------------------
