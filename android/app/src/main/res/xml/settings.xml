@@ -23,6 +23,12 @@
             app:entries="@array/scale_names" app:entryValues="@array/scale_values" app:useSimpleSummaryProvider="true"/>
         <SwitchPreferenceCompat app:key="pal_50hz" app:title="HDMI a 50 Hz para juegos PAL" app:defaultValue="true"/>
     </PreferenceCategory>
+    <PreferenceCategory app:title="Actualizaciones">
+        <SwitchPreferenceCompat app:key="check_updates" app:title="Avisar de versiones nuevas" app:defaultValue="true"
+            app:summary="Al abrir la app, como mucho cada 6 horas"/>
+        <SwitchPreferenceCompat app:key="include_betas" app:title="Incluir betas" app:defaultValue="true"/>
+        <Preference app:key="check_now" app:title="Buscar actualizaciones ahora"/>
+    </PreferenceCategory>
     <PreferenceCategory app:title="Sistema">
         <SwitchPreferenceCompat app:key="fast_boot" app:title="Saltar la intro de la BIOS" app:defaultValue="false"/>
     </PreferenceCategory>

@@ -16,6 +16,14 @@ public final class SettingsActivity extends AppCompatActivity {
     public static final class Fragment extends PreferenceFragmentCompat {
         @Override public void onCreatePreferences(Bundle b, String rootKey) {
             setPreferencesFromResource(R.xml.settings, rootKey);
+            androidx.preference.Preference now = findPreference("check_now");
+            if (now != null) {
+                try {
+                    now.setSummary(getString(R.string.installed_version,
+                            requireContext().getPackageManager().getPackageInfo(requireContext().getPackageName(), 0).versionName));
+                } catch (Exception ignored) {}
+                now.setOnPreferenceClickListener(p -> { UpdateChecker.check(requireActivity(), true); return true; });
+            }
         }
     }
 }

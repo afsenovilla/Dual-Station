@@ -12,6 +12,13 @@
     <string name="output_internal">Salida por la pantalla del dispositivo</string>
     <string name="use_this_folder">Usar esta carpeta</string>
     <string name="need_all_files">Activa «Acceso a todos los archivos» para Dual-Station y vuelve atrás</string>
+    <string name="update_available">Nueva versión: %1$s</string>
+    <string name="update_install">Descargar e instalar</string>
+    <string name="update_later">Más tarde</string>
+    <string name="update_downloading">Descargando la actualización…</string>
+    <string name="update_none">Ya tienes la última versión</string>
+    <string name="update_error">No se pudo comprobar o instalar la actualización</string>
+    <string name="installed_version">Versión instalada: %1$s</string>
     <string name="separation">Separación</string>
     <string name="intensity">Intensidad</string>
     <string name="convergence">Convergencia</string>

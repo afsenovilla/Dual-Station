@@ -87,10 +87,10 @@ jobs:
           PRE: ${{ steps.ver.outputs.prerelease }}
         run: |
           tag="v$NAME"
-          notes=$(printf '%s\n\nRama: `%s` · commit %s\n\n%s' \
+          notes=$(printf '%s\n\nRama: `%s` · commit %s\n\n%s\n\nversionCode: %s' \
             "$( [ "$PRE" = true ] && echo '**Beta de desarrollo** (pre-release, sin probar en hardware)' || echo 'Versión estable' )" \
             "$GITHUB_REF_NAME" "${GITHUB_SHA::7}" \
-            "$(git log -1 --format='%B' | sed '/^Co-Authored-By:/d;/^Claude-Session:/d')")
+            "$(git log -1 --format='%B' | sed '/^Co-Authored-By:/d;/^Claude-Session:/d')" "$GITHUB_RUN_NUMBER")
           flags=()
           [ "$PRE" = true ] && flags+=(--prerelease --latest=false)
           if gh release view "$tag" >/dev/null 2>&1; then

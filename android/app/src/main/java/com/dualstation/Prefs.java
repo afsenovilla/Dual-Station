@@ -27,6 +27,8 @@ public final class Prefs {
     public String resolutionScale() { return sp.getString("resolution_scale", "3"); }
     public boolean pal50Hz() { return sp.getBoolean("pal_50hz", true); }
     public boolean fastBoot() { return sp.getBoolean("fast_boot", false); }
+    public boolean checkUpdates() { return sp.getBoolean("check_updates", true); }
+    public boolean includeBetas() { return sp.getBoolean("include_betas", true); }
     public String gamesTree() { return sp.getString("games_tree", null); }
     /** Plain-path games folder (Android TV, no SAF picker). Takes precedence over the SAF tree. */
     public String gamesPath() { return sp.getString("games_path", null); }
