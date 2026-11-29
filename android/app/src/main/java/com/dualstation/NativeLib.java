@@ -14,6 +14,8 @@ public final class NativeLib {
     public static final int OUTPUT_SBS_SAME = 1;
     public static final int OUTPUT_SBS_3D = 2;
 
+    /** Records SIGSEGV & co. (signal, address, backtrace) to this file before the process dies. */
+    public static native void installCrashHandler(String path);
     public static native void setDirectories(String systemDir, String saveDir);
     public static native void setOption(String key, String value);
     /** Forget every option set from Java (back to the core defaults). */

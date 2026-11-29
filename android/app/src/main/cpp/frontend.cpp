@@ -30,6 +30,7 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 
+void InstallNativeCrashHandler(const char* path);
 extern "C" void dualstation_set_stereo(int enabled, int swap_eyes, float separation, float intensity, float convergence);
 
 namespace {
@@ -687,6 +688,11 @@ std::string JStr(JNIEnv* env, jstring s)
 #define JNI(name) Java_com_dualstation_NativeLib_##name
 
 extern "C" {
+
+JNIEXPORT void JNICALL JNI(installCrashHandler)(JNIEnv* env, jclass, jstring path)
+{
+  InstallNativeCrashHandler(JStr(env, path).c_str());
+}
 
 JNIEXPORT void JNICALL JNI(setDirectories)(JNIEnv* env, jclass, jstring system_dir, jstring save_dir)
 {

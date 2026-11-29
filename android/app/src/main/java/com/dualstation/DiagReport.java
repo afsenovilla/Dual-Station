@@ -19,6 +19,11 @@ import java.util.Locale;
  */
 public final class DiagReport {
     public static void show(Activity a, String game, boolean running) {
+        show(a, game, running, a.getString(R.string.diag_title), null);
+    }
+
+    /** extra: text placed right after the header (e.g. a native crash backtrace), always kept in the QR. */
+    public static void show(Activity a, String game, boolean running, String title, String extra) {
         new Thread(() -> {
             StringBuilder head = new StringBuilder();
             head.append("Dual-Station diag ").append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT).format(new Date())).append('\n');
@@ -29,6 +34,7 @@ public final class DiagReport {
             head.append("BIOS: ");
             File[] bios = BiosFolder.systemDir(a).listFiles();
             if (bios != null) for (File f : bios) head.append(f.getName()).append('(').append(f.length()).append(") ");
+            if (extra != null) head.append("\n\n").append(extra.trim());
             head.append("\n\nLog:\n");
             List<String> log = readLog();
 
@@ -42,7 +48,7 @@ public final class DiagReport {
             final String full = head + String.join("\n", log);
             final String p = payload;
             a.runOnUiThread(() -> {
-                if (!a.isFinishing()) DualStationApp.showReport(a, a.getString(R.string.diag_title), full, p);
+                if (!a.isFinishing()) DualStationApp.showReport(a, title, full, p);
             });
         }).start();
     }

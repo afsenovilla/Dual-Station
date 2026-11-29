@@ -120,6 +120,7 @@ public final class DualStationApp extends Application {
         File last = new File(dir, "crash-last.txt");
         last.delete();
         f.renameTo(last);
+        Session.end(a); // the Java crash report covers that session; don't show a second one
 
         showReport(a, a.getString(R.string.crash_title), text, CrashQrPayload.encode(text));
     }

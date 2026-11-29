@@ -50,6 +50,7 @@
     <string name="menu_diag">Informe de diagnóstico</string>
     <string name="diag_title">Informe de diagnóstico</string>
     <string name="diag_button">Diagnóstico</string>
+    <string name="session_interrupted">El juego se cerró de golpe</string>
     <string name="hotkeys_title">Atajos del mando (mantén Select)</string>
     <string name="hotkeys_full">Select + L1 / R1: separación − / +
 Select + L2 / R2: convergencia − / +

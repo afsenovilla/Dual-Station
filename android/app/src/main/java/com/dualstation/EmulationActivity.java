@@ -73,10 +73,13 @@ public final class EmulationActivity extends Activity implements OutputControlle
             File save = new File(getExternalFilesDir(null), "saves");
             sys.mkdirs();
             save.mkdirs();
+            NativeLib.installCrashHandler(Session.nativeCrashFile(this).getAbsolutePath());
+            Session.begin(this, gamePath, title);
             NativeLib.setDirectories(sys.getAbsolutePath(), save.getAbsolutePath());
             prefs.applyCoreOptions();
             prefs.applyToNative();
             if (!NativeLib.startGame(gamePath)) {
+                Session.end(this);
                 Toast.makeText(this, R.string.load_failed, Toast.LENGTH_LONG).show();
                 finish();
                 return;
@@ -100,6 +103,7 @@ public final class EmulationActivity extends Activity implements OutputControlle
             running = false;
         }
         if (!calibration) GameLauncher.release();
+        if (!calibration) Session.end(this); // clean exit: no "interrupted session" report next time
         super.onDestroy();
     }
 

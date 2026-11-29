@@ -77,6 +77,7 @@ public final class MainActivity extends Activity {
                 startActivity(new Intent(this, EmulationActivity.class).putExtra(EmulationActivity.EXTRA_CALIBRATION, true)));
         refresh();
         DualStationApp.showPendingCrash(this);
+        Session.reportIfInterrupted(this);
         syncBios(false); // pick up BIOS files added to the folder since last time
         UpdateChecker.checkInBackground(this);
         // D-pad: start on the game list if there is something in it, otherwise on "Games folder".

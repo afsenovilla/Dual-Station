@@ -14,6 +14,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 ## [Sin publicar]
 
 ### Añadido
+- **Cierres nativos del emulador**: un manejador de señales guarda la señal, la dirección y la pila
+  (`lib.so+0xOFFSET`); si un juego se cierra de golpe, al volver a la biblioteca sale solo el informe con QR,
+  esa pila y el registro previo al cierre. Cada release incluye las librerías con símbolos para traducir las
+  direcciones a funciones y líneas.
 - **Informe de diagnóstico** en el menú de pausa y como botón «Diagnóstico» en la biblioteca: registro reciente del núcleo y del frontend, ajustes, BIOS y
   juego, como QR y texto, para cuelgues o fallos que no cierran la app.
 - **Modo compatible (sin 3D)** en Ajustes → Sistema: solo las opciones imprescindibles del frontend y el

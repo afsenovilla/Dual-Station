@@ -85,6 +85,19 @@ jobs:
           name: dual-station-apk
           path: dist/*.apk
 
+      # Unstripped native libraries: crash reports give "lib.so+0xOFFSET", which these turn into
+      # function + file:line (llvm-addr2line -fipe libswanstation_libretro.so 0xOFFSET).
+      - name: Native symbols
+        run: |
+          mkdir -p symbols
+          find android/app/build/intermediates/merged_native_libs -path '*arm64-v8a*' -name '*.so' -exec cp {} symbols/ \;
+          ls -la symbols
+          (cd symbols && zip -q "../dist/Dual-Station-${{ steps.ver.outputs.name }}-native-symbols.zip" *.so)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-symbols
+          path: symbols/*.so
+
       - name: Publish release
         if: github.event_name == 'push'
         env:
@@ -108,7 +121,7 @@ jobs:
           flags=()
           [ "$PRE" = true ] && flags+=(--prerelease --latest=false)
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/*.apk --clobber
+            gh release upload "$tag" dist/* --clobber
           else
-            gh release create "$tag" dist/*.apk --target "$GITHUB_SHA" --title "Dual-Station $NAME" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+            gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Dual-Station $NAME" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
           fi
