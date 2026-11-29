@@ -35,6 +35,12 @@ public final class CrashQrPayload {
         }
     }
 
+    /** Payload without any trimming, or null if it would not fit {@link #MAX_CHARS}. */
+    public static String encodeExact(String text) {
+        String p = PREFIX + Base64.getEncoder().encodeToString(deflate(text));
+        return p.length() <= MAX_CHARS ? p : null;
+    }
+
     public static String decode(String payload) throws Exception {
         if (!payload.startsWith(PREFIX)) throw new IllegalArgumentException("not a Dual-Station crash QR");
         byte[] z = Base64.getDecoder().decode(payload.substring(PREFIX.length()).trim());

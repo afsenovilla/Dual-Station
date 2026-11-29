@@ -47,6 +47,8 @@
     <string name="menu_settings">Ajustes</string>
     <string name="menu_exit">Salir</string>
     <string name="menu_hotkeys">Atajos del mando</string>
+    <string name="menu_diag">Informe de diagnóstico</string>
+    <string name="diag_title">Informe de diagnóstico</string>
     <string name="hotkeys_title">Atajos del mando (mantén Select)</string>
     <string name="hotkeys_full">Select + L1 / R1: separación − / +
 Select + L2 / R2: convergencia − / +
@@ -69,6 +71,7 @@ El mando a distancia de la TV solo controla los menús.</string>
         <item>Patrón de calibración 3D</item>
         <item>Salir del juego</item>
         <item>Atajos del mando</item>
+        <item>Informe de diagnóstico</item>
     </string-array>
     <string-array name="output_mode_names">
         <item>2D</item>

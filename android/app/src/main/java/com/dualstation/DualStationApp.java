@@ -121,6 +121,11 @@ public final class DualStationApp extends Application {
         last.delete();
         f.renameTo(last);
 
+        showReport(a, a.getString(R.string.crash_title), text, CrashQrPayload.encode(text));
+    }
+
+    /** Report dialog: QR (photo-friendly) + scrollable text + Share. Works with touch and D-pad. */
+    public static void showReport(Activity a, String title, String text, String payload) {
         TextView tv = new TextView(a);
         tv.setText(text);
         // Selectable text grabs the D-pad (cursor movement) on Android TV; there the ScrollView takes focus instead,
@@ -132,7 +137,7 @@ public final class DualStationApp extends Application {
         // QR with the (compressed, trimmed) report: a photo of the TV is enough to send it.
         android.widget.LinearLayout box = new android.widget.LinearLayout(a);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);
-        android.graphics.Bitmap qr = qrBitmap(CrashQrPayload.encode(text));
+        android.graphics.Bitmap qr = qrBitmap(payload);
         if (qr != null) {
             android.widget.ImageView iv = new android.widget.ImageView(a);
             iv.setImageBitmap(qr);
@@ -157,7 +162,7 @@ public final class DualStationApp extends Application {
         sv.setFocusableInTouchMode(false);
         final String report = text;
         final AlertDialog dlg = new AlertDialog.Builder(a)
-                .setTitle(R.string.crash_title)
+                .setTitle(title)
                 .setView(sv)
                 .setPositiveButton(R.string.crash_share, (d, w) -> {
                     Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")

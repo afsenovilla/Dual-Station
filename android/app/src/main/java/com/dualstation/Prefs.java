@@ -58,19 +58,15 @@ public final class Prefs {
     }
 
     /** Core options that must be set before a game boots. */
+    /** Compatibility mode: only what the Android frontend strictly needs, everything else at SwanStation defaults. */
+    public boolean compatMode() { return sp.getBoolean("compat_mode", false); }
+
     public void applyCoreOptions() {
+        NativeLib.clearOptions();
         NativeLib.setOption("swanstation_GPU_Renderer", "OpenGL");
         NativeLib.setOption("swanstation_GPU_ResolutionScale", resolutionScale());
-        // Stereo depth comes from PGXP: geometry + perspective correction must be on.
-        NativeLib.setOption("swanstation_GPU_PGXPEnable", "true");
-        NativeLib.setOption("swanstation_GPU_PGXPTextureCorrection", "true");
-        NativeLib.setOption("swanstation_GPU_PGXPCulling", "true");
-        // Shared single-eye helpers are incompatible with the dual-VRAM stereo path.
-        NativeLib.setOption("swanstation_GPU_DownsampleMode", "Disabled");
-        NativeLib.setOption("swanstation_GPU_UseSoftwareRendererForReadbacks", "false");
         // The core outputs square pixels; the 4:3 / 16:9 shape is applied by the compositor.
         NativeLib.setOption("swanstation_Display_AspectRatio", "PAR 1:1");
-        NativeLib.setOption("swanstation_GPU_WidescreenHack", widescreen() ? "true" : "false");
         // Empty BIOS paths = the core auto-detects the image matching the game's region in the system dir
         // (falls back to the built-in OpenBIOS when there is none).
         NativeLib.setOption("swanstation_BIOS_PathNTSCJ", "");
@@ -78,5 +74,22 @@ public final class Prefs {
         NativeLib.setOption("swanstation_BIOS_PathPAL", "");
         NativeLib.setOption("swanstation_BIOS_PatchFastBoot", fastBoot() ? "true" : "false");
         NativeLib.setOption("swanstation_MemoryCards_Card1Type", "PerGameTitle");
+        if (compatMode()) return; // no PGXP => no stereo depth, but nothing forced on the emulation
+        // Stereo depth comes from PGXP: geometry + perspective correction must be on.
+        NativeLib.setOption("swanstation_GPU_PGXPEnable", "true");
+        NativeLib.setOption("swanstation_GPU_PGXPTextureCorrection", "true");
+        NativeLib.setOption("swanstation_GPU_PGXPCulling", "true");
+        // Shared single-eye helpers are incompatible with the dual-VRAM stereo path.
+        NativeLib.setOption("swanstation_GPU_DownsampleMode", "Disabled");
+        NativeLib.setOption("swanstation_GPU_UseSoftwareRendererForReadbacks", "false");
+        NativeLib.setOption("swanstation_GPU_WidescreenHack", widescreen() ? "true" : "false");
+    }
+
+    /** One line per setting, for diagnostic reports. */
+    public String summary() {
+        return "output_mode=" + outputMode() + " compat=" + compatMode() + " sep=" + separation() + " k=" + intensity()
+                + " conv=" + convergence() + " swap=" + swapEyes() + " wide=" + widescreen() + " scale=" + resolutionScale()
+                + " pal50=" + pal50Hz() + " fastboot=" + fastBoot() + " display=" + outputDisplay()
+                + " hdmiswitch=" + switchHdmiMode();
     }
 }

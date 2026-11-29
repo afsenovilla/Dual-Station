@@ -37,6 +37,8 @@
         <Preference app:key="check_now" app:title="Buscar actualizaciones ahora"/>
     </PreferenceCategory>
     <PreferenceCategory app:title="Sistema">
+        <SwitchPreferenceCompat app:key="compat_mode" app:title="Modo compatible (sin 3D)" app:defaultValue="false"
+            app:summary="Usa las opciones por defecto de SwanStation (sin PGXP): para descartar fallos de juegos causados por las opciones de Dual-Station. Sin PGXP no hay profundidad 3D."/>
         <SwitchPreferenceCompat app:key="fast_boot" app:title="Saltar la intro de la BIOS" app:defaultValue="false"/>
     </PreferenceCategory>
 </PreferenceScreen>

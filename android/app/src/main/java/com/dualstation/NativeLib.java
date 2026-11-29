@@ -16,6 +16,8 @@ public final class NativeLib {
 
     public static native void setDirectories(String systemDir, String saveDir);
     public static native void setOption(String key, String value);
+    /** Forget every option set from Java (back to the core defaults). */
+    public static native void clearOptions();
     public static native boolean startGame(String path);
     public static native void stopGame();
     public static native void setSurface(Surface surface);

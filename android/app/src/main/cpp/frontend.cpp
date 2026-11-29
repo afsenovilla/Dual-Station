@@ -702,6 +702,13 @@ JNIEXPORT void JNICALL JNI(setOption)(JNIEnv* env, jclass, jstring key, jstring 
   g_options_dirty = true;
 }
 
+JNIEXPORT void JNICALL JNI(clearOptions)(JNIEnv*, jclass)
+{
+  std::lock_guard<std::mutex> lk(g_mutex);
+  g_option_overrides.clear();
+  g_options_dirty = true;
+}
+
 JNIEXPORT jboolean JNICALL JNI(startGame)(JNIEnv* env, jclass, jstring path)
 {
   if (g_running.load())

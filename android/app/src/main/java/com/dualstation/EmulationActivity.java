@@ -334,11 +334,11 @@ public final class EmulationActivity extends Activity implements OutputControlle
         updateSuppression();
         if (running) NativeLib.setPaused(true);
         String[] items = running ? getResources().getStringArray(R.array.pause_menu)
-                : new String[]{getString(R.string.menu_swap), getString(R.string.menu_settings), getString(R.string.menu_hotkeys), getString(R.string.menu_exit)};
+                : new String[]{getString(R.string.menu_swap), getString(R.string.menu_settings), getString(R.string.menu_hotkeys), getString(R.string.menu_diag), getString(R.string.menu_exit)};
         new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setItems(items, (d, which) -> {
-                    if (!running) which = new int[]{4, 5, 8, 7}[which];
+                    if (!running) which = new int[]{4, 5, 8, 9, 7}[which];
                     switch (which) {
                         case 0: break; // continue
                         case 1: saveState(); break;
@@ -348,6 +348,7 @@ public final class EmulationActivity extends Activity implements OutputControlle
                         case 5: startActivity(new Intent(this, SettingsActivity.class)); break;
                         case 6: startActivity(new Intent(this, EmulationActivity.class).putExtra(EXTRA_CALIBRATION, true)); break;
                         case 7: finish(); break;
+                        case 9: handler.post(() -> DiagReport.show(this, gamePath, running)); break;
                         case 8:
                             // Posted so the menu's own dismiss (which unpauses) runs first.
                             handler.post(() -> {
